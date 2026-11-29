@@ -1,60 +1,60 @@
-//
-//  main.cpp
-//  1949
-//
-//  Created by 진준호 on 2020/02/10.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <vector>
 
-int n, town[10001], memo[10001][2], visited[10001];
-std::vector<int> road[10001];
-int go(int state, int idx, int parent)
+int main()
 {
-    int &ret = memo[idx][state];
-    if(ret != -1)
-    {
-        return ret;
-    }
-    ret = state ? town[idx] : 0;
-    for(auto it = road[idx].begin(); it != road[idx].end(); it++)
-    {
-        if(*it == parent)
-        {
-            continue;
-        }
-        if(state == 1)
-        {
-            ret += go(0, *it, idx);
-        }
-        else
-        {
-            ret += std::max(go(0, *it, idx), go(1, *it, idx));
-        }
-    }
-    return ret;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    std::fill(memo[0], memo[0] + 10001 * 2, -1);
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
     std::cin >> n;
-    for(int i = 1; i <= n; i++)
+    std::vector<int> population(n + 1);
+    std::vector<std::vector<int>> adj(n + 1);
+    for(int node = 1; node <= n; node++)
     {
-        std::cin >> town[i];
+        std::cin >> population[node];
     }
     for(int i = 0; i < n - 1; i++)
     {
         int a, b;
         std::cin >> a >> b;
-        road[a].push_back(b);
-        road[b].push_back(a);
+        adj[a].push_back(b);
+        adj[b].push_back(a);
     }
-    std::cout << std::max(go(0, 1, 0), go(1, 1, 0)) << '\n';
+
+    std::vector<int> parent(n + 1, 0), order{1};
+    order.reserve(n);
+    for(std::size_t i = 0; i < order.size(); i++)
+    {
+        int node = order[i];
+        for(int next : adj[node])
+        {
+            if(next != parent[node])
+            {
+                parent[next] = node;
+                order.push_back(next);
+            }
+        }
+    }
+    std::vector<std::array<int, 2>> dp(n + 1);
+    for(auto it = order.rbegin(); it != order.rend(); ++it)
+    {
+        int node = *it;
+        dp[node][1] = population[node];
+        for(int next : adj[node])
+        {
+            if(next == parent[node])
+            {
+                continue;
+            }
+            dp[node][0] += std::max(dp[next][0], dp[next][1]);
+            dp[node][1] += dp[next][0];
+        }
+    }
+    std::cout << std::max(dp[1][0], dp[1][1]) << '\n';
     return 0;
 }

@@ -1,51 +1,55 @@
 #include <iostream>
 #include <queue>
-#include <vector>
-typedef std::pair<int, int> pii;
-int n, m;
-int simulate()
-{
-    std::priority_queue<int> pq;
-    std::queue<pii> q;
+#include <utility>
 
-    std::cin >> n >> m;
-    for(int i = 0; i < n; i++)
+int printOrder()
+{
+    int n, target;
+    std::cin >> n >> target;
+    int counts[10]{};
+    std::queue<std::pair<int, int>> documents;
+    for(int index = 0; index < n; index++)
     {
-        int p;
-        std::cin >> p;
-        pq.push(p);
-        q.push({p, i});
+        int priority;
+        std::cin >> priority;
+        counts[priority]++;
+        documents.push({priority, index});
     }
-    int printed = 0;
-    while(!q.empty())
+
+    int highest = 9, printed = 0;
+    while(!documents.empty())
     {
-        auto [p, idx] = q.front();
-        q.pop();
-        if(p != pq.top())
+        while(counts[highest] == 0)
         {
-            q.push({p, idx});
+            highest--;
+        }
+        auto [priority, index] = documents.front();
+        documents.pop();
+        if(priority != highest)
+        {
+            documents.push({priority, index});
             continue;
         }
+        counts[priority]--;
         printed++;
-        pq.pop();
-        if(idx == m)
+        if(index == target)
         {
-            break;
+            return printed;
         }
     }
     return printed;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int tc;
-    std::cin >> tc;
-    while(tc--)
+    int tests;
+    std::cin >> tests;
+    while(tests--)
     {
-        std::cout << simulate() << '\n';
+        std::cout << printOrder() << '\n';
     }
-
     return 0;
 }

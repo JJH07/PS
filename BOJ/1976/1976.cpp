@@ -1,22 +1,22 @@
 #include <iostream>
-#include <cstring>
+#include <vector>
 
-int parent[1000001];
-int Find(int idx)
+std::vector<int> parent;
+int findRoot(int idx)
 {
     if(parent[idx] < 0)
     {
         return idx;
     }
-    return parent[idx] = Find(parent[idx]);
+    return parent[idx] = findRoot(parent[idx]);
 }
-void Union(int a, int b)
+void unite(int a, int b)
 {
-    a = Find(a);
-    b = Find(b);
+    a = findRoot(a);
+    b = findRoot(b);
     if(a == b)
     {
-        return ;
+        return;
     }
     if(parent[a] > parent[b])
     {
@@ -27,43 +27,43 @@ void Union(int a, int b)
     {
         parent[a] += parent[b];
         parent[b] = a;
-    } 
+    }
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(parent, -1, sizeof(parent));
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int n, m, route[1001];
+    int n, m;
     std::cin >> n >> m;
+    parent.assign(n + 1, -1);
     for(int i = 1; i <= n; i++)
     {
         for(int j = 1; j <= n; j++)
         {
-            bool tmp;
-            std::cin >> tmp;
-            if(tmp)
+            bool connected;
+            std::cin >> connected;
+            if(connected)
             {
-                Union(i, j);
+                unite(i, j);
             }
         }
     }
+    int group = 0;
+    bool possible = true;
     for(int i = 0; i < m; i++)
     {
-        std::cin >> route[i];
-    }
-
-    bool FLAG = false;
-    int group = Find(route[0]);
-    for(int i = 1; i < m; i++)
-    {
-        if(group != Find(route[i]))
+        int city;
+        std::cin >> city;
+        if(i == 0)
         {
-            FLAG = true;
-            break;
+            group = findRoot(city);
+        }
+        else if(findRoot(city) != group)
+        {
+            possible = false;
         }
     }
-    std::cout << (FLAG ? "NO\n" : "YES\n");
+    std::cout << (possible ? "YES\n" : "NO\n");
     return 0;
 }

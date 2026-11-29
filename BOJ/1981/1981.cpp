@@ -1,76 +1,76 @@
+#include <algorithm>
 #include <iostream>
 #include <queue>
-#include <cstring>
+#include <utility>
 
-struct nd{
-    int x, y;
-    nd(int X, int Y) : x(X), y(Y) {}
-};
-int n, map[101][101];
-int dx[4] = {1, 0, -1, 0}, dy[4] = {0, 1, 0, -1};
-bool dfs(int d)
+int n, grid[101][101];
+constexpr int dr[4] = {1, 0, -1, 0};
+constexpr int dc[4] = {0, 1, 0, -1};
+
+bool canReach(int range)
 {
-    std::queue<nd> q;
-    bool visited[n + 1][n + 1];
-    int s = map[1][1] >= d ? map[1][1] - d : 0;
-    int e = map[1][1] + d > 200 ? 200 - d : map[1][1];
-    for(int i = s; i <= e; i++)
+    const int first = std::max({0, grid[1][1] - range, grid[n][n] - range});
+    const int last = std::min({200 - range, grid[1][1], grid[n][n]});
+    for(int low = first; low <= last; low++)
     {
-        std::memset(visited, 0, sizeof(visited));
-        visited[1][1] = 1;
-        q.push(nd(1, 1));
+        const int high = low + range;
+        bool visited[101][101]{};
+        std::queue<std::pair<int, int>> q;
+        visited[1][1] = true;
+        q.push({1, 1});
         while(!q.empty())
         {
-            auto [x, y] = q.front();
+            auto [row, col] = q.front();
             q.pop();
-            if(x == n && y == n)
+            if(row == n && col == n)
             {
                 return true;
             }
-            for(int di = 0; di < 4; di++)
+            for(int dir = 0; dir < 4; dir++)
             {
-                int nx = dx[di] + x;
-                int ny = dy[di] + y;
-                if(nx < 1 || ny < 1 || nx > n || ny > n || visited[nx][ny])
+                int nextRow = row + dr[dir], nextCol = col + dc[dir];
+                if(nextRow < 1 || nextCol < 1 || nextRow > n || nextCol > n ||
+                   visited[nextRow][nextCol])
                 {
                     continue;
                 }
-                if(map[nx][ny] >= i && map[nx][ny] <= i + d)
+                if(grid[nextRow][nextCol] >= low && grid[nextRow][nextCol] <= high)
                 {
-                    visited[nx][ny] = 1;
-                    q.push(nd(nx, ny));
+                    visited[nextRow][nextCol] = true;
+                    q.push({nextRow, nextCol});
                 }
             }
         }
     }
     return false;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     std::cin >> n;
-    for(int i = 1; i <= n; i++)
+    for(int row = 1; row <= n; row++)
     {
-        for(int j = 1; j <= n; j++)
+        for(int col = 1; col <= n; col++)
         {
-            std::cin >> map[i][j];
+            std::cin >> grid[row][col];
         }
     }
-    int lo = 0, hi = 200;
-    while(lo <= hi)
+    int left = 0, right = 200;
+    while(left <= right)
     {
-        int mid = (lo + hi) / 2;
-        if(dfs(mid))
+        int mid = (left + right) / 2;
+        if(canReach(mid))
         {
-            hi = mid - 1;
+            right = mid - 1;
         }
         else
         {
-            lo = mid + 1;
+            left = mid + 1;
         }
     }
-    std::cout << lo << '\n';
+    std::cout << left << '\n';
     return 0;
 }

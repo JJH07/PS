@@ -1,49 +1,54 @@
 #include <iostream>
-#include <set>
-#include <cmath>
-std::set<int> Prime[9];
-bool is_Prime(int number)
+#include <vector>
+
+bool isPrime(int value)
 {
-    for(int i = 2; i <= (int)sqrt(number); i++)
+    if(value < 2)
     {
-        if(number % i == 0)
+        return false;
+    }
+    if(value % 2 == 0)
+    {
+        return value == 2;
+    }
+    for(int divisor = 3; 1LL * divisor * divisor <= value; divisor += 2)
+    {
+        if(value % divisor == 0)
         {
             return false;
         }
     }
     return true;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int n, ypow = 1;
+    int n;
     std::cin >> n;
-    for(int i = 2; i < 10; i++)
+    std::vector<int> primes{2, 3, 5, 7};
+    constexpr int digits[] = {1, 3, 7, 9};
+    for(int length = 2; length <= n; length++)
     {
-        if(is_Prime(i))
+        std::vector<int> next;
+        for(int prefix : primes)
         {
-            Prime[1].insert(i);
-        }
-    }
-    for(int i = 2; i <= n; i++)
-    {
-        for(int front : Prime[i - 1])
-        {
-            for(int back = 0; back < 10; back++)
+            for(int digit : digits)
             {
-                int next = front * 10 + back;
-                if(is_Prime(next))
+                int value = prefix * 10 + digit;
+                if(isPrime(value))
                 {
-                    Prime[i].insert(next);
+                    next.push_back(value);
                 }
             }
         }
+        primes.swap(next);
     }
-    for(int ans : Prime[n])
+    for(int prime : primes)
     {
-        std::cout << ans << '\n';
+        std::cout << prime << '\n';
     }
     return 0;
 }

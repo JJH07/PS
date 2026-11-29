@@ -1,49 +1,39 @@
-//
-//  main.cpp
-//  1977
-//
-//  Created by 진준호 on 2019/12/27.
-//  Copyright © 2019 진준호. All rights reserved.
-//
+// Copyright © 2019 진준호. All rights reserved.
 
 #include <iostream>
-#include <vector>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int m, n, sum = 0, min_v = 10001;
-    std::vector<int> list;
-    
-    for(int i = 1; i <= 100; i++)
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int lower, upper;
+    std::cin >> lower >> upper;
+    int sum = 0, smallest = -1;
+    for(int root = 1; root <= 100; root++)
     {
-        list.push_back(i * i);
-    }
-    
-    std::cin >> m >> n;
-    
-    for(std::vector<int>::iterator it = list.begin(); it != list.end(); it++)
-    {
-        if(*it > n)
+        int square = root * root;
+        if(square > upper)
         {
             break;
         }
-        if(*it >= m && *it <= n)
+        if(square < lower)
         {
-            min_v = std::min(min_v, *it);
-            sum +=  *it;
+            continue;
         }
+        if(smallest == -1)
+        {
+            smallest = square;
+        }
+        sum += square;
     }
-    if(min_v != 10001)
+    if(smallest == -1)
     {
-        std::cout << sum << '\n' << min_v << '\n';
+        std::cout << -1 << '\n';
     }
     else
     {
-        std::cout << -1 << '\n';
+        std::cout << sum << '\n' << smallest << '\n';
     }
     return 0;
 }

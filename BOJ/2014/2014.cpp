@@ -1,41 +1,40 @@
+#include <climits>
+#include <functional>
 #include <iostream>
 #include <queue>
-#include <algorithm>
-#include <climits>
-typedef long long ll;
-int Prime[100];
+#include <vector>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int k, n;
-    std::priority_queue<int, std::vector<int>, std::greater<int>> pq;
     std::cin >> k >> n;
-    for(int i = 0; i < k; i++)
+    std::vector<int> primes(k);
+    std::priority_queue<int, std::vector<int>, std::greater<int>> pq;
+    for(int &prime : primes)
     {
-        std::cin >> Prime[i];
-        pq.push(Prime[i]);
+        std::cin >> prime;
+        pq.push(prime);
     }
-    for(int i = 1; i < n; i++)
+    for(int rank = 1; rank < n; rank++)
     {
-        int now = pq.top();
-        while(!pq.empty())
+        int current = pq.top();
+        pq.pop();
+        for(int prime : primes)
         {
-            if(now != pq.top())
+            const long long next = 1LL * current * prime;
+            if(next >= INT_MAX)
             {
                 break;
             }
-            pq.pop();
-        }
-        for(int j = 0; j < k; j++)
-        {
-            ll next = 1ll * now * Prime[j];
-            if(next >= 1ll * INT_MAX)
+            pq.push(static_cast<int>(next));
+            // Generate each product only through its smallest prime factor.
+            if(current % prime == 0)
             {
                 break;
             }
-            pq.push(next);
         }
     }
     std::cout << pq.top() << '\n';
