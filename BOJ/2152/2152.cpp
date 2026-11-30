@@ -1,42 +1,43 @@
 #include <iostream>
-#include <cstring>
+#include <algorithm>
+#include <utility>
 #include <vector>
 #include <stack>
 #include <queue>
-#define MAX 10001
+constexpr int MAX = 10001;
 
-int n, m, s, t, ID[MAX], ID_idx, group[MAX];
-bool finish[MAX];
-std::vector<int> link[MAX];
-std::vector<std::vector<int>> SCC;
+int n, m, s, t, order[MAX], timer, group[MAX];
+bool finished[MAX];
+std::vector<int> adj[MAX];
+std::vector<std::vector<int>> components;
 std::stack<int> stk;
 
-int Make_SCC(int idx)
+int buildScc(int idx)
 {
-    ID[idx] = ++ID_idx;
+    order[idx] = ++timer;
     stk.push(idx);
 
-    int parent = ID[idx];
-    for(int next : link[idx])
+    int low = order[idx];
+    for(int next : adj[idx])
     {
-        if(ID[next] == 0)
+        if(order[next] == 0)
         {
-            parent = std::min(parent, Make_SCC(next));
+            low = std::min(low, buildScc(next));
         }
-        else if(!finish[next])
+        else if(!finished[next])
         {
-            parent = std::min(parent, ID[next]);
+            low = std::min(low, order[next]);
         }
     }
-    if(parent == ID[idx])
+    if(low == order[idx])
     {
         std::vector<int> scc;
-        int grp = SCC.size();
+        int grp = components.size();
         while(!stk.empty())
         {
             int top = stk.top();
             stk.pop();
-            finish[top] = true;
+            finished[top] = true;
             scc.push_back(top);
             group[top] = grp;
             if(top == idx)
@@ -44,68 +45,70 @@ int Make_SCC(int idx)
                 break;
             }
         }
-        SCC.push_back(scc);
+        components.push_back(std::move(scc));
     }
-    return parent;
+    return low;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     std::cin >> n >> m >> s >> t;
     for(int i = 0; i < m; i++)
     {
         int a, b;
         std::cin >> a >> b;
-        link[a].push_back(b);
+        adj[a].push_back(b);
     }
     for(int i = 1; i <= n; i++)
     {
-        if(ID[i] == 0)
+        if(order[i] == 0)
         {
-            Make_SCC(i);
+            buildScc(i);
         }
     }
-    
-    s = group[s];
-    t = group[t];
-    int ans = (int)SCC[s].size();
-    if(s != t)
+
+    const int start = group[s], target = group[t];
+    const int count = components.size();
+    std::vector<std::vector<int>> dag(count);
+    for(int node = 1; node <= n; node++)
     {
-        int dist[MAX];
-        std::memset(dist, 0, sizeof(dist));
-        std::queue<std::pair<int, int>> q;
-        
-        q.push({s, ans});
-        dist[s] = ans;
-        while(!q.empty())
+        for(int next : adj[node])
         {
-            auto [now, d] = q.front();
-            q.pop();
-            if(now == t)
+            if(group[node] != group[next])
             {
-                continue;
-            }
-            for(auto node : SCC[now])
-            {
-                for(int next : link[node])
-                {
-                    if(group[node] == group[next])
-                    {
-                        continue;
-                    }
-                    int ndist = dist[now] + SCC[group[next]].size();
-                    if(dist[group[next]] < ndist)
-                    {
-                        dist[group[next]] = ndist;
-                        q.push({group[next], ndist});
-                    }
-                }
+                dag[group[node]].push_back(group[next]);
             }
         }
-        ans = dist[t];
     }
-    std::cout << ans << '\n';
+    for(auto &edges : dag)
+    {
+        std::sort(edges.begin(), edges.end());
+        edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
+    }
+    std::vector<int> dist(count, 0);
+    std::queue<std::pair<int, int>> q;
+    dist[start] = components[start].size();
+    q.push({start, dist[start]});
+    while(!q.empty())
+    {
+        auto [current, cost] = q.front();
+        q.pop();
+        if(cost < dist[current] || current == target)
+        {
+            continue;
+        }
+        for(int next : dag[current])
+        {
+            int nextCost = cost + static_cast<int>(components[next].size());
+            if(nextCost > dist[next])
+            {
+                dist[next] = nextCost;
+                q.push({next, nextCost});
+            }
+        }
+    }
+    std::cout << dist[target] << '\n';
     return 0;
 }

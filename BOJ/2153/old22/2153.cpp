@@ -1,39 +1,40 @@
-#include <bits/stdc++.h>
-#define MAX 1041
-int Prime[MAX];
+#include <iostream>
+#include <string>
+constexpr int MAX = 1041;
+bool composite[MAX];
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
 
-    Prime[0] = 1;
-    for(int i = 2; i < MAX; i++)
+    composite[0] = true;
+    for(int i = 2; i * i < MAX; i++)
     {
-        if(Prime[i])
+        if(composite[i])
         {
             continue;
         }
-        for(int j = 2; i * j < MAX; j++)
+        for(int multiple = i * i; multiple < MAX; multiple += i)
         {
-            Prime[i * j] = 1;
+            composite[multiple] = true;
         }
     }
 
-    int number = 0;
-    std::string str;
-    std::cin >> str;
-    for(auto c : str)
+    int sum = 0;
+    std::string word;
+    std::cin >> word;
+    for(auto c : word)
     {
         if(c >= 'a' && c <= 'z')
         {
-            number += c - 'a' + 1;
+            sum += c - 'a' + 1;
         }
         else
         {
-            number += c - 'A' + 27;
+            sum += c - 'A' + 27;
         }
     }
-    if(!Prime[number])
+    if(!composite[sum])
     {
         std::cout << "It is a prime word.\n";
     }

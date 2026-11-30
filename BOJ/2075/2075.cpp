@@ -1,39 +1,39 @@
 #include <iostream>
 #include <queue>
-#define MAX 1500
-struct pqn{
-    int x, y, val;
-    bool operator<(const pqn &rhs)const{
-        return val < rhs.val;
+constexpr int MAX = 1500;
+struct Entry{
+    int row, col, value;
+    bool operator<(const Entry &rhs)const{
+        return value < rhs.value;
     }
 };
-int n, map[MAX][MAX];
+int n, grid[MAX][MAX];
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::priority_queue<pqn> pq;
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    std::priority_queue<Entry> pq;
     std::cin >> n;
     for(int i = 0; i < n; i++)
     {
         for(int j = 0; j < n; j++)
         {
-            std::cin >> map[i][j];
+            std::cin >> grid[i][j];
         }
     }
     for(int i = 0; i < n; i++)
     {
-        pq.push({n - 1, i, map[n - 1][i]});
+        pq.push({n - 1, i, grid[n - 1][i]});
     }
     for(int i = 1; i < n; i++)
     {
-        auto [x, y, v] = pq.top();
+        auto [row, col, v] = pq.top();
         pq.pop();
-        if(x > 0)
+        if(row > 0)
         {
-            pq.push({x - 1, y, map[x - 1][y]});
+            pq.push({row - 1, col, grid[row - 1][col]});
         }
     }
-    std::cout << pq.top().val << '\n';
+    std::cout << pq.top().value << '\n';
     return 0;
 }

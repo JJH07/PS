@@ -1,17 +1,10 @@
-//
-//  main.cpp
-//  2153
-//
-//  Created by 진준호 on 2020/01/21.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
 #include <iostream>
 #include <string>
-#include <cmath>
-bool is_prime(int number)
+bool isPrime(int number)
 {
-    for(int i = 2; i <= (int)sqrt(number); i++)
+    for(int i = 2; i * i <= number; i++)
     {
         if(number % i == 0)
         {
@@ -20,30 +13,29 @@ bool is_prime(int number)
     }
     return true;
 }
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     std::string word;
     int sum = 0;
-    
+
     std::cin >> word;
-    
-    for(std::string::iterator it = word.begin(); it != word.end(); it++)
+
+    for(char ch : word)
     {
-        if(*it > 'Z')
+        if(ch > 'Z')
         {
-            sum += (*it - 'a' + 1);
+            sum += (ch - 'a' + 1);
         }
         else
         {
-            sum += (*it - 'A' + 1);
+            sum += (ch - 'A' + 1);
         }
     }
-    
-    if(is_prime(sum))
+
+    if(isPrime(sum))
     {
         std::cout << "It is a prime word.\n";
     }
@@ -51,7 +43,7 @@ int main(int argc, const char * argv[]) {
     {
         std::cout << "It is not a prime word.\n";
     }
-    
-   
+
+
     return 0;
 }

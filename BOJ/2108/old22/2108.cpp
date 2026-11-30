@@ -1,53 +1,52 @@
-#include <bits/stdc++.h>
-#define MAX 500001
-int N, list[MAX];
-std::map<int, int> Freq;
+#include <algorithm>
+#include <iostream>
+#include <vector>
 
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
     std::cout << std::fixed;
     std::cout.precision(0);
 
-    int Sum = 0, Mode = 0;
-    double Avg;
-
-    std::cin >> N;
-    for(int i = 0; i < N; i++)
+    constexpr int OFFSET = 4000;
+    int n, sum = 0;
+    int counts[8001]{};
+    std::cin >> n;
+    std::vector<int> values(n);
+    for(int &value : values)
     {
-        std::cin >> list[i];
-        Sum += list[i];
-        Freq[list[i]]++;
+        std::cin >> value;
+        sum += value;
+        counts[value + OFFSET]++;
     }
-    
-    Avg = (double)Sum / N;
-    if(Avg > -0.5 && Avg < 0)
+    double average = static_cast<double>(sum) / n;
+    if(average > -0.5 && average < 0)
     {
-        Avg = 0;
+        average = 0;
     }
-    std::cout << Avg << '\n';
+    std::sort(values.begin(), values.end());
 
-    std::sort(list, list + N);
-    std::cout << list[N / 2] << '\n';
-
-    int c = 0, idx;
-    for(auto it : Freq)
+    int mode = 0, maxCount = 0, ties = 0;
+    for(int index = 0; index < 8001; index++)
     {
-        if(it.second > c)
+        if(counts[index] == 0)
         {
-            Mode = it.first;
-            c = it.second;
-            idx = 1;
+            continue;
         }
-        else if(it.second == c && idx < 2)
+        if(counts[index] > maxCount)
         {
-            Mode = it.first;
-            idx++;
+            mode = index - OFFSET;
+            maxCount = counts[index];
+            ties = 1;
+        }
+        else if(counts[index] == maxCount && ties < 2)
+        {
+            mode = index - OFFSET;
+            ties++;
         }
     }
-    std::cout << Mode << '\n';
-
-    std::cout << list[N - 1] - list[0] << '\n';
+    std::cout << average << '\n' << values[n / 2] << '\n'
+              << mode << '\n' << values.back() - values.front() << '\n';
     return 0;
 }
