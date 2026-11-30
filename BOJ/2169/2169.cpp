@@ -1,44 +1,45 @@
-#include <iostream>
-#include <queue>
 #include <algorithm>
-#define MAX 1005
-int n, m, map[MAX][MAX], dp[MAX][MAX][2];
+#include <iostream>
+#include <vector>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::fill(dp[0][0], dp[0][0] + MAX * MAX * 2, -100000001);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
-    for(int i = 1; i <= n; i++)
+    std::vector<int> values(m), prev(m), left(m), right(m);
+    for(int row = 0; row < n; row++)
     {
-        for(int j = 1; j <= m; j++)
+        for(int &value : values)
         {
-            std::cin >> map[i][j];
+            std::cin >> value;
+        }
+        if(row == 0)
+        {
+            prev[0] = values[0];
+            for(int col = 1; col < m; col++)
+            {
+                prev[col] = prev[col - 1] + values[col];
+            }
+            continue;
+        }
+        left[0] = prev[0] + values[0];
+        for(int col = 1; col < m; col++)
+        {
+            left[col] = std::max(prev[col], left[col - 1]) + values[col];
+        }
+        right[m - 1] = prev[m - 1] + values[m - 1];
+        for(int col = m - 2; col >= 0; col--)
+        {
+            right[col] = std::max(prev[col], right[col + 1]) + values[col];
+        }
+        for(int col = 0; col < m; col++)
+        {
+            prev[col] = std::max(left[col], right[col]);
         }
     }
-    dp[1][0][0] = 0;
-    dp[1][0][1] = 0;
-    for(int i = 1; i <= m; i++)
-    {
-        dp[1][i][0] = dp[1][i - 1][0] + map[1][i];
-        dp[1][i][1] = dp[1][i - 1][1] + map[1][i];
-    }
-    for(int i = 2; i <= n; i++)
-    {
-        for(int j = 1; j <= m; j++)
-        {
-            dp[i][j][0] = std::max(dp[i - 1][j][0], dp[i][j - 1][0]) + map[i][j];
-        }
-        for(int j = m; j >= 1; j--)
-        {
-            dp[i][j][1] = std::max(dp[i - 1][j][1], dp[i][j + 1][1]) + map[i][j];
-        }
-        for(int j = 1; j <= m; j++)
-        {
-            dp[i][j][0] = dp[i][j][1] = std::max(dp[i][j][0], dp[i][j][1]);
-        }
-    }
-    std::cout << dp[n][m][0] << '\n';
+    std::cout << prev[m - 1] << '\n';
     return 0;
 }

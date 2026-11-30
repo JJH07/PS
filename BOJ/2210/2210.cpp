@@ -1,45 +1,54 @@
+#include <bitset>
 #include <iostream>
-#include <set>
-int map[5][5];
-int dx[4] = {0, 1, 0, -1}, dy[4] = {1, 0, -1, 0};
-std::set<int> ans;
-void dfs(int x, int y, int count, int number)
+
+int grid[5][5];
+constexpr int dr[4] = {0, 1, 0, -1};
+constexpr int dc[4] = {1, 0, -1, 0};
+std::bitset<1000000> seen;
+int count;
+
+void dfs(int row, int col, int length, int number)
 {
-    if(count == 6)
+    if(length == 6)
     {
-        ans.insert(number);
-        return ;
+        if(!seen[number])
+        {
+            seen[number] = true;
+            count++;
+        }
+        return;
     }
-    for(int i = 0; i < 4; i++)
+    for(int dir = 0; dir < 4; dir++)
     {
-        int nx = dx[i] + x;
-        int ny = dy[i] + y;
-        if(nx < 0 || ny < 0 || nx >= 5 || ny >= 5)
+        int nextRow = row + dr[dir];
+        int nextCol = col + dc[dir];
+        if(nextRow < 0 || nextCol < 0 || nextRow >= 5 || nextCol >= 5)
         {
             continue;
         }
-        dfs(nx, ny, count + 1, number * 10 + map[nx][ny]);
+        dfs(nextRow, nextCol, length + 1, number * 10 + grid[nextRow][nextCol]);
     }
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    for(int i = 0; i < 5; i++)
+    for(int row = 0; row < 5; row++)
     {
-        for(int j = 0; j < 5; j++)
+        for(int col = 0; col < 5; col++)
         {
-            std::cin >> map[i][j];
+            std::cin >> grid[row][col];
         }
     }
-    for(int i = 0; i < 5; i++)
+    for(int row = 0; row < 5; row++)
     {
-        for(int j = 0; j < 5; j++)
+        for(int col = 0; col < 5; col++)
         {
-            dfs(i, j, 1, map[i][j]);
+            dfs(row, col, 1, grid[row][col]);
         }
     }
-    std::cout << ans.size() << '\n';
+    std::cout << count << '\n';
     return 0;
 }

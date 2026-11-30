@@ -1,82 +1,68 @@
-//
-//  main.cpp
-//  2211
-//
-//  Created by 진준호 on 2020/05/15.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
 #include <iostream>
-#include <vector>
-#include <algorithm>
-#include <tuple>
 #include <queue>
+#include <tuple>
+#include <utility>
+#include <vector>
 
-struct node{
-    int from;
-    int to;
-    int time;
+struct State{
+    int from, to, cost;
 };
-bool operator <(const node& a, const node& b)
+
+bool operator<(const State &a, const State &b)
 {
-    return std::tie(a.time, a.from, a.to) > std::tie(b.time, b.from, b.to);
+    return std::tie(a.cost, a.from, a.to) > std::tie(b.cost, b.from, b.to);
 }
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int n, m;
     std::cin >> n >> m;
-    
-    std::vector<std::pair<int, int>> link[n + 1], list;
-    int initial_network[n + 1];
-    std::priority_queue<node> pq;
 
-    std::fill(initial_network, initial_network + n + 1, (n + 1) * 10);
-
+    std::vector<std::vector<std::pair<int, int>>> adj(n + 1);
+    std::vector<std::pair<int, int>> edges;
+    std::vector<int> dist(n + 1, (n + 1) * 10);
+    std::priority_queue<State> pq;
     for(int i = 0; i < m; i++)
     {
-        int A, B, C;
-        std::cin >> A >> B >> C;
-        link[A].push_back({B, C});
-        link[B].push_back({A, C});
+        int from, to, cost;
+        std::cin >> from >> to >> cost;
+        adj[from].push_back({to, cost});
+        adj[to].push_back({from, cost});
     }
 
-    initial_network[1] = 0;
+    dist[1] = 0;
     pq.push({0, 1, 0});
     while(!pq.empty())
     {
-        node top = pq.top();
+        auto [from, to, cost] = pq.top();
         pq.pop();
-        int from = top.from;
-        int to = top.to;
-        int dist = top.time;
-        if(initial_network[to] < dist)
+        if(dist[to] < cost)
         {
             continue;
         }
         if(from > 0)
         {
-            list.push_back({from, to});
+            edges.push_back({from, to});
         }
-        for(auto next : link[to])
+        for(auto [next, weight] : adj[to])
         {
-            int next_node = next.first;
-            int next_dist = next.second + dist;
-            if(initial_network[next_node] > next_dist)
+            int nextCost = cost + weight;
+            if(dist[next] > nextCost)
             {
-                initial_network[next_node] = next_dist;
-                pq.push({to, next_node, next_dist});
+                dist[next] = nextCost;
+                pq.push({to, next, nextCost});
             }
         }
     }
-    std::cout << list.size() << '\n';
-    for(auto x : list)
+    std::cout << edges.size() << '\n';
+    for(auto [from, to] : edges)
     {
-        std::cout << x.first << ' ' << x.second << '\n';
+        std::cout << from << ' ' << to << '\n';
     }
     return 0;
 }

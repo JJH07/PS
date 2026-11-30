@@ -1,88 +1,92 @@
+#include <algorithm>
 #include <iostream>
-#include <vector>
 #include <stack>
-#include <cstring>
-#define MAX 20001
+#include <vector>
 
-int n, m, ID[MAX], ID_idx, GROUP[MAX], GROUP_idx;
+constexpr int MAX = 20001;
+int vars, order[MAX], timer, group[MAX], groupCount;
 bool finished[MAX];
-std::vector<int> link[MAX];
+std::vector<int> adj[MAX];
 std::stack<int> stk;
-void push_link(int x, int y)
-{
-    if(x < 0)
-    {
-        x = -x + m;
-    }
-    if(y < 0)
-    {
-        y = -y + m;
-    }
-    link[x].push_back(y);
-}
-int Make_SSC(int idx)
-{
-    ID[idx] = ++ID_idx;
-    stk.push(idx);
 
-    int parent = ID[idx];
-    for(int next : link[idx])
+void addEdge(int from, int to)
+{
+    if(from < 0)
     {
-        if(ID[next] == 0)
+        from = -from + vars;
+    }
+    if(to < 0)
+    {
+        to = -to + vars;
+    }
+    adj[from].push_back(to);
+}
+
+int buildScc(int node)
+{
+    order[node] = ++timer;
+    stk.push(node);
+
+    int low = order[node];
+    for(int next : adj[node])
+    {
+        if(order[next] == 0)
         {
-            parent = std::min(parent, Make_SSC(next));
+            low = std::min(low, buildScc(next));
         }
         else if(!finished[next])
         {
-            parent = std::min(parent, ID[next]);
+            low = std::min(low, order[next]);
         }
     }
-    if(parent == ID[idx])
+    if(low == order[node])
     {
-        GROUP_idx++;
+        groupCount++;
         while(!stk.empty())
         {
             int top = stk.top();
             stk.pop();
             finished[top] = true;
-            GROUP[top] = GROUP_idx;
-            if(top == idx)
+            group[top] = groupCount;
+            if(top == node)
             {
                 break;
             }
         }
     }
-    return parent;
+    return low;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::cin >> n >> m;
-    for(int i = 0; i < n; i++)
+    int clauses;
+    std::cin >> clauses >> vars;
+    for(int i = 0; i < clauses; i++)
     {
         int x, y;
         std::cin >> x >> y;
-        push_link(-x, y);
-        push_link(-y, x);
+        addEdge(-x, y);
+        addEdge(-y, x);
     }
-    for(int i = 1; i <= m * 2; i++)
+    for(int node = 1; node <= vars * 2; node++)
     {
-        if(ID[i] == 0)
+        if(order[node] == 0)
         {
-            Make_SSC(i);
+            buildScc(node);
         }
     }
-    bool FLAG = false;
-    for(int i = 1; i <= m; i++)
+    bool possible = true;
+    for(int var = 1; var <= vars; var++)
     {
-        if(GROUP[i] == GROUP[i + m])
+        if(group[var] == group[var + vars])
         {
-            FLAG = true;
+            possible = false;
             break;
         }
     }
-    std::cout << (FLAG ? "OTL\n" : "^_^\n");
+    std::cout << (possible ? "^_^\n" : "OTL\n");
     return 0;
 }

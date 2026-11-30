@@ -1,48 +1,50 @@
 #include <iostream>
 #include <vector>
 
-int n, m, status[201], check[201];
-std::vector<int> link[201];
+int match[201], seen[201], visitId;
+std::vector<int> adj[201];
 
-int dfs(int cow)
+bool dfs(int cow)
 {
-    for(int house : link[cow])
+    for(int stall : adj[cow])
     {
-        if(check[house])
+        if(seen[stall] == visitId)
         {
             continue;
         }
-        check[house] = 1;
-        if(status[house] == 0 || dfs(status[house]))
+        seen[stall] = visitId;
+        if(match[stall] == 0 || dfs(match[stall]))
         {
-            status[house] = cow;
-            return 1;
+            match[stall] = cow;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
-    for(int i = 1; i <= n; i++)
+    for(int cow = 1; cow <= n; cow++)
     {
-        int c;
-        std::cin >> c;
-        for(int j = 0; j < c; j++)
+        int count;
+        std::cin >> count;
+        for(int i = 0; i < count; i++)
         {
-            int idx;
-            std::cin >> idx;
-            link[i].push_back(idx);
+            int stall;
+            std::cin >> stall;
+            adj[cow].push_back(stall);
         }
     }
     int count = 0;
-    for(int i = 1; i <= n; i++)
+    for(int cow = 1; cow <= n; cow++)
     {
-        std::memset(check, 0, sizeof(check));
-        count += dfs(i);
+        visitId++;
+        count += dfs(cow);
     }
     std::cout << count << '\n';
     return 0;

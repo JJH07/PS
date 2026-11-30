@@ -1,62 +1,52 @@
-//
-//  main.cpp
-//  2159
-//
-//  Created by 진준호 on 2020/03/03.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
+#include <algorithm>
+#include <array>
+#include <cstdlib>
 #include <iostream>
-#include <vector>
-#include <cstring>
-#include <cmath>
-#include <climits>
+#include <limits>
 
-unsigned long long n, sx, sy, memo[100000][5];
-int dx[5] = {0, 1, 0, -1, 0}, dy[5] = {0, 0, 1, 0, -1};
-std::vector<std::pair<int, int>> list;
+constexpr int LIMIT = 100000;
+constexpr int dx[5] = {0, 1, 0, -1, 0};
+constexpr int dy[5] = {0, 0, 1, 0, -1};
+constexpr long long INF = std::numeric_limits<long long>::max() / 4;
 
-unsigned long long solve(int idx, int way)
+int main()
 {
-    if(idx >= n)
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, prevX, prevY;
+    std::cin >> n >> prevX >> prevY;
+    std::array<long long, 5> prev, curr;
+    prev.fill(INF);
+    prev[0] = 0;
+    for(int customer = 0; customer < n; customer++)
     {
-        return 0;
-    }
-    unsigned long long &ret = memo[idx][way];
-    if(ret != -1)
-    {
-        return ret;
-    }
-    ret = LLONG_MAX;
-    int x = list[idx].first + dx[way];
-    int y = list[idx].second + dy[way];
-    for(int i = 0; i < 5; i++)
-    {
-        int nx = dx[i] + list[idx + 1].first;
-        int ny = dy[i] + list[idx + 1].second;
-        if(nx <= 0 || ny <= 0 || nx >= 100001 || ny >= 100001)
+        int x, y;
+        std::cin >> x >> y;
+        curr.fill(INF);
+        for(int dir = 0; dir < 5; dir++)
         {
-            continue;
+            int nx = x + dx[dir], ny = y + dy[dir];
+            if(nx < 1 || ny < 1 || nx > LIMIT || ny > LIMIT)
+            {
+                continue;
+            }
+            for(int from = 0; from < 5; from++)
+            {
+                if(prev[from] == INF)
+                {
+                    continue;
+                }
+                int distance = std::abs(prevX + dx[from] - nx) + std::abs(prevY + dy[from] - ny);
+                curr[dir] = std::min(curr[dir], prev[from] + distance);
+            }
         }
-        ret = std::min(ret, abs(x - nx) + abs(y - ny) + solve(idx + 1, i));
+        prev = curr;
+        prevX = x;
+        prevY = y;
     }
-    return ret;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(memo, -1, sizeof(memo));
-    
-    std::cin >> n;
-    for(int i = 0; i <= n; i++)
-    {
-        int tx, ty;
-        std::cin >> tx >> ty;
-        list.push_back(std::make_pair(tx, ty));
-    }
-    std::cout << solve(0, 0) << '\n';
-    
+    std::cout << *std::min_element(prev.begin(), prev.end()) << '\n';
     return 0;
 }

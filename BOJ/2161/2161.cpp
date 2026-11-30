@@ -1,27 +1,27 @@
 #include <iostream>
 #include <queue>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n;
-    std::queue<int> q;
+    std::queue<int> cards;
     std::cin >> n;
     for(int i = 1; i <= n; i++)
     {
-        q.push(i);
+        cards.push(i);
     }
-    while(1)
+    while(!cards.empty())
     {
-        std::cout << q.front() << ' ';
-        q.pop();
-        if(q.empty())
+        std::cout << cards.front() << ' ';
+        cards.pop();
+        if(!cards.empty())
         {
-            break;
+            cards.push(cards.front());
+            cards.pop();
         }
-        q.push(q.front());
-        q.pop();
     }
     return 0;
 }

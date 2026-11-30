@@ -1,47 +1,70 @@
+#include <algorithm>
 #include <iostream>
+#include <utility>
 #include <vector>
-#include <cstring>
 
-typedef long long ll;
-ll n, m, k, dp[301][301];
-std::vector<std::pair<int, ll>> link[301];
+using ll = long long;
+ll dp[301][301];
+std::vector<std::pair<int, ll>> adj[301];
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(dp, -1, sizeof(dp));
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    for(auto &row : dp)
+    {
+        std::fill(row, row + 301, -1);
+    }
 
+    int n, m, k;
     std::cin >> n >> m >> k;
     for(int i = 0; i < k; i++)
     {
-        int a, b;
-        ll c;
-        std::cin >> a >> b >> c;
-        if(a < b)
+        int from, to;
+        ll score;
+        std::cin >> from >> to >> score;
+        if(from < to)
         {
-            link[a].push_back({b, c});
+            adj[from].push_back({to, score});
         }
     }
-    dp[1][m - 1] = 0;
-    for(int now = 1; now < n; now++)
+    for(int city = 1; city < n; city++)
     {
-        for(int step = m; step > 0; step--)
+        std::vector<ll> best(n + 1, -1);
+        for(auto [next, score] : adj[city])
         {
-            if(dp[now][step] == -1)
+            best[next] = std::max(best[next], score);
+        }
+        adj[city].clear();
+        for(int next = city + 1; next <= n; next++)
+        {
+            if(best[next] != -1)
+            {
+                adj[city].push_back({next, best[next]});
+            }
+        }
+    }
+
+    dp[1][m - 1] = 0;
+    for(int city = 1; city < n; city++)
+    {
+        for(int remaining = m - 1; remaining > 0; remaining--)
+        {
+            if(dp[city][remaining] == -1)
             {
                 continue;
             }
-            for(auto [next, C] : link[now])
+            for(auto [next, score] : adj[city])
             {
-                dp[next][step - 1] = std::max(dp[next][step - 1], dp[now][step] + C);
+                dp[next][remaining - 1] = std::max(dp[next][remaining - 1], dp[city][remaining] + score);
             }
         }
     }
-    ll ans = 0;
-    for(int i = 0; i <= m; i++)
+    ll answer = 0;
+    for(int remaining = 0; remaining < m; remaining++)
     {
-        ans = std::max(ans, dp[n][i]);
+        answer = std::max(answer, dp[n][remaining]);
     }
-    std::cout << ans << '\n';
+    std::cout << answer << '\n';
     return 0;
 }
