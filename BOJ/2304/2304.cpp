@@ -1,60 +1,38 @@
-#include <iostream>
-#include <stack>
-#include <vector>
 #include <algorithm>
-typedef std::pair<int, int> pii;
-bool comp(const pii &a, const pii &b)
-{
-    return a.second < b.second;
-}
+#include <iostream>
+#include <utility>
+#include <vector>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int n, ans = 0;
-    std::vector<pii> list;
-    std::stack<pii> stk;
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<std::pair<int, int>> pillars(n);
+    for(auto &[position, height] : pillars)
     {
-        int L, H;
-        std::cin >> L >> H;
-        list.push_back({L, H});
+        std::cin >> position >> height;
     }
-    std::sort(list.begin(), list.end());
-    auto max_it = std::max_element(list.begin(), list.end(), comp);
-
-    for(int i = 0; i < (max_it - list.begin()); i++)
+    std::sort(pillars.begin(), pillars.end());
+    auto peak = std::max_element(pillars.begin(), pillars.end(), [](const auto &a, const auto &b) {
+        return a.second < b.second;
+    });
+    int peakIndex = peak - pillars.begin();
+    int area = peak->second;
+    int height = pillars.front().second;
+    for(int i = 1; i <= peakIndex; i++)
     {
-        if(stk.empty() || stk.top().second < list[i].second)
-        {
-            stk.push(list[i]);
-        }
+        area += height * (pillars[i].first - pillars[i - 1].first);
+        height = std::max(height, pillars[i].second);
     }
-    int e = max_it->first;
-    while(!stk.empty())
+    height = pillars.back().second;
+    for(int i = n - 2; i >= peakIndex; i--)
     {
-        auto [L, H] = stk.top();
-        stk.pop();
-        ans += H * (e - L);
-        e = L;
+        area += height * (pillars[i + 1].first - pillars[i].first);
+        height = std::max(height, pillars[i].second);
     }
-    for(int i = n - 1; i > (max_it - list.begin()); i--)
-    {
-        if(stk.empty() || stk.top().second < list[i].second)
-        {
-            stk.push(list[i]);
-        }
-    }
-    e = max_it->first;
-    while(!stk.empty())
-    {
-        auto [L, H] = stk.top();
-        stk.pop();
-        ans += H * (L - e);
-        e = L;
-    }
-    std::cout << ans + max_it->second << '\n';
+    std::cout << area << '\n';
     return 0;
 }

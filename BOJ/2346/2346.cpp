@@ -1,36 +1,37 @@
+#include <deque>
 #include <iostream>
-#include <queue>
-typedef std::pair<int, int> pii;
+#include <utility>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n;
-    std::deque<pii> q;
+    std::deque<std::pair<int, int>> balloons;
     std::cin >> n;
-    for(int i = 1; i <= n; i++)
+    for(int id = 1; id <= n; id++)
     {
-        int m;
-        std::cin >> m;
-        if(m > 0)
+        int move;
+        std::cin >> move;
+        if(move > 0)
         {
-            m--;
+            move--;
         }
-        q.push_back({m, i});
+        balloons.push_back({move, id});
     }
-    int idx = 0, sz = (int)q.size();
-    while(sz > 0)
+    int index = 0, remaining = n;
+    while(remaining > 0)
     {
-        if(idx < 0 || idx >= sz)
+        if(index < 0 || index >= remaining)
         {
-            idx = (sz + (idx % sz)) % sz;
+            index = (remaining + index % remaining) % remaining;
         }
-        pii now = q[idx];
-        std::cout << now.second << ' ';
-        q.erase((q.begin() + idx));
-        idx += now.first;
-        sz--;
+        auto [move, id] = balloons[index];
+        std::cout << id << ' ';
+        balloons.erase(balloons.begin() + index);
+        index += move;
+        remaining--;
     }
     return 0;
 }

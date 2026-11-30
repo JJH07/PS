@@ -1,52 +1,55 @@
-#include <iostream>
 #include <algorithm>
+#include <array>
+#include <iostream>
 #include <vector>
-#include <cmath>
-#include <cstring>
 
-#define MAX_V 100000000000
-typedef long long ll;
+using ll = long long;
+constexpr ll INF = 100000000000LL;
+int n;
+std::vector<ll> pos, prefixPower;
+std::vector<std::vector<std::array<ll, 2>>> dp;
 
-int n, m;
-ll pos[1001], w[1001], dp[1001][1001][2];
-
-ll solve(int s, int e, int way)
+ll solve(int left, int right, int side)
 {
-    if(s == 1 && e == n)
+    if(left == 1 && right == n)
     {
         return 0;
     }
-    ll &ret = dp[s][e][way];
-    if(ret != -1)
+    ll &result = dp[left][right][side];
+    if(result != -1)
     {
-        return ret;
+        return result;
     }
-    ret = MAX_V;
-    int now_idx = (way == 0) ? s : e;
-    if(s > 1)
+    result = INF;
+    int current = side == 0 ? left : right;
+    ll remainingPower = prefixPower[left - 1] + prefixPower[n] - prefixPower[right];
+    if(left > 1)
     {
-        ret = std::min(ret, solve(s - 1, e, 0) + (pos[now_idx] - pos[s - 1]) * (w[s - 1] + w[n] - w[e]));
+        result = std::min(result, solve(left - 1, right, 0) + (pos[current] - pos[left - 1]) * remainingPower);
     }
-    if(e < n)
+    if(right < n)
     {
-        ret = std::min(ret, solve(s, e + 1, 1) + (pos[e + 1] - pos[now_idx]) * (w[s - 1] + w[n] - w[e]));
+        result = std::min(result, solve(left, right + 1, 1) + (pos[right + 1] - pos[current]) * remainingPower);
     }
-    return ret;
+    return result;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::fill(dp[0][0], dp[0][0] + 1001 * 1001 * 2, -1);
-
-    std::cin >> n >> m;
+    int start;
+    std::cin >> n >> start;
+    pos.resize(n + 1);
+    prefixPower.resize(n + 1);
+    dp.assign(n + 1, std::vector<std::array<ll, 2>>(n + 1, std::array<ll, 2>{-1, -1}));
     for(int i = 1; i <= n; i++)
     {
-        int w_t;
-        std::cin >> pos[i] >> w_t;
-        w[i] = w[i - 1] + w_t;
+        int power;
+        std::cin >> pos[i] >> power;
+        prefixPower[i] = prefixPower[i - 1] + power;
     }
-    std::cout << solve(m, m, 0) << '\n';
+    std::cout << solve(start, start, 0) << '\n';
     return 0;
 }

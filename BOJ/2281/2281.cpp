@@ -1,54 +1,37 @@
-//
-//  main.cpp
-//  2281
-//
-//  Created by 진준호 on 2020/02/24.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
-#include <iostream>
 #include <algorithm>
-#include <cstring>
-int n, m, len[1000], dp[1001][1001];
-int solve(int idx, int size)
-{
-    if(idx == n)
-    {
-        return 0;
-    }
-    int &ret = dp[idx][size];
-    if(ret != -1)
-    {
-        return ret;
-    }
-    ret = 21470000;
-    int blank = 0;
-    if(size > 0)
-    {
-        blank = 1;
-    }
-    if(blank + size + len[idx] > m)
-    {
-        return ret = (m - size) * (m - size) + solve(idx + 1, len[idx]);
-    }
-    ret = std::min(solve(idx + 1, size + blank + len[idx]), (m - size) * (m - size) + solve(idx + 1, len[idx]));
-    return ret;
-}
+#include <iostream>
+#include <vector>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(dp, -1, sizeof(dp));
-    
-    std::cin >> n >> m;
-    
-    for(int i = 0; i < n; i++)
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, width;
+    std::cin >> n >> width;
+    std::vector<int> lengths(n);
+    for(int &length : lengths)
     {
-        std::cin >> len[i];
+        std::cin >> length;
     }
-    
-    std::cout << solve(0, 0) << '\n';
+    std::vector<int> next(width + 1, 0), curr(width + 1);
+    for(int index = n - 1; index >= 0; index--)
+    {
+        int length = lengths[index];
+        for(int used = 0; used <= width; used++)
+        {
+            int remaining = width - used;
+            curr[used] = remaining * remaining + next[length];
+            int end = used + (used > 0 ? 1 : 0) + length;
+            if(end <= width)
+            {
+                curr[used] = std::min(curr[used], next[end]);
+            }
+        }
+        curr.swap(next);
+    }
+    std::cout << next[0] << '\n';
     return 0;
 }

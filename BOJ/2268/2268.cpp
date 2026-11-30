@@ -1,17 +1,11 @@
-//
-//  main.cpp
-//  2268
-//
-//  Created by 진준호 on 2020/06/04.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
 #include <iostream>
 #include <vector>
-#include <cmath>
+#include <utility>
 
 typedef long long ll;
-ll sum(std::vector<ll> &tree, int node, int start, int end, int left, int right)
+ll querySum(const std::vector<ll> &tree, int node, int start, int end, int left, int right)
 {
     if(end < left || right < start)
     {
@@ -21,30 +15,41 @@ ll sum(std::vector<ll> &tree, int node, int start, int end, int left, int right)
     {
         return tree[node];
     }
-    return sum(tree, node * 2, start, (start + end) / 2, left, right) + sum(tree, node * 2 + 1, (start + end) / 2 + 1, end, left, right);
+    return querySum(tree, node * 2, start, (start + end) / 2, left, right) + querySum(tree, node * 2 + 1, (start + end) / 2 + 1, end, left, right);
 }
 void update(std::vector<ll> &tree, int node, int start, int end, int index, ll diff)
 {
     if(index < start || end < index)
     {
-        return ;
+        return;
     }
     tree[node] += diff;
     if(start != end)
     {
-        update(tree, node * 2, start, (start + end) / 2, index, diff);
-        update(tree, node * 2 + 1, (start + end) / 2 + 1, end, index, diff);
+        int mid = (start + end) / 2;
+        if(index <= mid)
+        {
+            update(tree, node * 2, start, mid, index, diff);
+        }
+        else
+        {
+            update(tree, node * 2 + 1, mid + 1, end, index, diff);
+        }
     }
 }
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int n, k;
     std::cin >> n >> k;
-    std::vector<ll> list(n + 1, 0), tree(1 << ((int)ceil(log2(n)) + 1), 0);
+    int base = 1;
+    while(base < n)
+    {
+        base *= 2;
+    }
+    std::vector<ll> values(n, 0), tree(base * 2, 0);
     for(int i = 0; i < k; i++)
     {
         int op, first;
@@ -57,14 +62,14 @@ int main(int argc, const char * argv[]) {
             {
                 std::swap(first, second);
             }
-            std::cout << sum(tree, 1, 0, n - 1, first - 1, second - 1) << '\n';
+            std::cout << querySum(tree, 1, 0, n - 1, first - 1, second - 1) << '\n';
         }
         else
         {
             ll second;
             std::cin >> second;
-            update(tree, 1, 0, n - 1, first - 1, second - list[first - 1]);
-            list[first - 1] = second;
+            update(tree, 1, 0, n - 1, first - 1, second - values[first - 1]);
+            values[first - 1] = second;
         }
     }
     return 0;

@@ -1,55 +1,51 @@
-//
-//  main.cpp
-//  2343
-//
-//  Created by 진준호 on 2020/05/22.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int n, m;
     std::cin >> n >> m;
-    std::vector<long long> list(n);
-    long long s = 0, e = 0;
-    for(int i = 0; i < n; i++)
+    std::vector<long long> lessons(n);
+    long long low = 0, high = 0;
+    for(long long &lesson : lessons)
     {
-        std::cin >> list[i];
-        s = std::max(s, list[i]);
-        e += list[i];
+        std::cin >> lesson;
+        low = std::max(low, lesson);
+        high += lesson;
     }
-    while(s <= e)
+    while(low <= high)
     {
-        long long mid = (s + e) / 2;
-        
+        long long mid = low + (high - low) / 2;
         int count = 1;
-        long long sum = 0;
-        for(int i = 0; i < n; i++)
+        long long used = 0;
+        for(long long lesson : lessons)
         {
-            sum += list[i];
-            if(sum > mid)
+            used += lesson;
+            if(used > mid)
             {
-                sum = list[i];
+                used = lesson;
                 count++;
+                if(count > m)
+                {
+                    break;
+                }
             }
         }
         if(count <= m)
         {
-            e = mid - 1;
+            high = mid - 1;
         }
         else
         {
-            s = mid + 1;
+            low = mid + 1;
         }
     }
-    std::cout << s << '\n';
-
+    std::cout << low << '\n';
     return 0;
 }

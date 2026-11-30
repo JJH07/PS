@@ -1,93 +1,89 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
-#include <cmath>
-#include <algorithm>
 
-#define MAX_V 500001
-struct test{
-    int t1;
-    int t2;
-    int t3;
-    bool operator <(const test &rhs) const
-    {
-        if(t1 == rhs.t1)
-        {
-            if(t2 == rhs.t2)
-            {
-                return t3 < rhs.t3;
-            }
-            return t2 < rhs.t2;
-        }
-        return t1 < rhs.t1;
-    }
+constexpr int INF = 500001;
+struct Student{
+    int rank2, rank3;
 };
 
-int min(std::vector<int> &tree, int node, int start, int end, int left, int right)
+int queryMin(const std::vector<int> &tree, int node, int start, int end, int left, int right)
 {
     if(end < left || right < start)
     {
-        return MAX_V;
+        return INF;
     }
     if(left <= start && end <= right)
     {
         return tree[node];
     }
-    return std::min(min(tree, node * 2, start, (start + end) / 2, left, right), min(tree, node * 2 + 1, (start + end) / 2 + 1, end, left, right));
+    int mid = (start + end) / 2;
+    return std::min(queryMin(tree, node * 2, start, mid, left, right),
+                    queryMin(tree, node * 2 + 1, mid + 1, end, left, right));
 }
-void update(std::vector<int> &tree, int node, int start, int end, int idx, int val)
+
+void update(std::vector<int> &tree, int node, int start, int end, int index, int value)
 {
-    if(idx < start || end < idx)
+    if(index < start || end < index)
     {
-        return ;
+        return;
     }
-    if(start <= idx && idx <= end)
-    {
-        tree[node] = std::min(tree[node], val);
-    }
+    tree[node] = std::min(tree[node], value);
     if(start != end)
     {
-        update(tree, node * 2, start, (start + end) / 2, idx, val);
-        update(tree, node * 2 + 1, (start + end) / 2 + 1, end, idx, val);
+        int mid = (start + end) / 2;
+        if(index <= mid)
+        {
+            update(tree, node * 2, start, mid, index, value);
+        }
+        else
+        {
+            update(tree, node * 2 + 1, mid + 1, end, index, value);
+        }
     }
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int n, ans = 0;
+    int n;
     std::cin >> n;
-    std::vector<test> Student(n + 1);
-    std::vector<int> tree(1 << ((int)ceil(log2(n)) + 1), MAX_V);
-    for(int i = 1; i <= n; i++)
+    std::vector<Student> students(n + 1);
+    std::vector<int> order(n);
+    int base = 1;
+    while(base < n)
     {
-        int t;
-        std::cin >> t;
-        Student[t].t1 = i;
+        base *= 2;
     }
-    for(int i = 1; i <= n; i++)
+    std::vector<int> tree(base * 2, INF);
+    for(int &student : order)
     {
-        int t;
-        std::cin >> t;
-        Student[t].t2 = i;
+        std::cin >> student;
     }
-    for(int i = 1; i <= n; i++)
+    for(int rank = 1; rank <= n; rank++)
     {
-        int t;
-        std::cin >> t;
-        Student[t].t3 = i;
+        int student;
+        std::cin >> student;
+        students[student].rank2 = rank;
     }
-    std::sort(Student.begin() + 1, Student.end());
-    for(int i = 1; i <= n; i++)
+    for(int rank = 1; rank <= n; rank++)
     {
-        int t2_rank = Student[i].t2;
-        int t3_rank = Student[i].t3;
-        if(t3_rank < min(tree, 1, 1, n, 1, t2_rank - 1))
+        int student;
+        std::cin >> student;
+        students[student].rank3 = rank;
+    }
+    int count = 0;
+    for(int student : order)
+    {
+        auto [rank2, rank3] = students[student];
+        if(rank3 < queryMin(tree, 1, 1, n, 1, rank2 - 1))
         {
-            ans++;
+            count++;
         }
-        update(tree, 1, 1, n, t2_rank, t3_rank);
+        update(tree, 1, 1, n, rank2, rank3);
     }
-    std::cout << ans << '\n';
+    std::cout << count << '\n';
     return 0;
 }

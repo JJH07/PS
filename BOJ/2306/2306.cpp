@@ -1,54 +1,52 @@
-//
-//  main.cpp
-//  2306
-//
-//  Created by 진준호 on 2020/02/10.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
+#include <algorithm>
 #include <iostream>
 #include <string>
 
-std::string DNA;
-int memo[501][501];
-int go(int l, int r)
+std::string dna;
+int dp[501][501];
+
+int minRemoved(int left, int right)
 {
-    if(l >= r)
+    if(left >= right)
     {
-        return l == r ? 1 : 0;
+        return left == right ? 1 : 0;
     }
-    int &ret = memo[l][r];
-    if(ret != -1)
+    int &result = dp[left][right];
+    if(result != -1)
     {
-        return ret;
+        return result;
     }
-    if((DNA[l] == 'a' && DNA[r]  == 't') || (DNA[l] == 'g' && DNA[r] == 'c'))
+    if((dna[left] == 'a' && dna[right] == 't') || (dna[left] == 'g' && dna[right] == 'c'))
     {
-        ret = go(l + 1, r - 1);
+        result = minRemoved(left + 1, right - 1);
     }
     else
     {
-        ret = 1 + std::min(go(l + 1 , r), go(l, r - 1));
+        result = 1 + std::min(minRemoved(left + 1, right), minRemoved(left, right - 1));
     }
-    for(int i = l; i <= r; i++)
+    for(int split = left + 1; split <= right; split++)
     {
-        if(DNA[i] == 'a' || DNA[i] == 'g')
+        if(dna[split] == 'a' || dna[split] == 'g')
         {
-            ret = std::min(ret, go(l, i - 1) + go(i, r));
+            result = std::min(result, minRemoved(left, split - 1) + minRemoved(split, right));
         }
     }
-    return ret;
+    return result;
 }
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    std::fill(memo[0], memo[0] +  501 * 501, -1);
-    
-    std::cin >> DNA;
-    
-    std::cout << (int)DNA.length() -  go(0, (int)DNA.length() - 1) << '\n';
-    
+
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    for(auto &row : dp)
+    {
+        std::fill(row, row + 501, -1);
+    }
+
+    std::cin >> dna;
+    int length = dna.size();
+    std::cout << length - minRemoved(0, length - 1) << '\n';
     return 0;
 }
