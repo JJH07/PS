@@ -1,108 +1,69 @@
-//
-//  main.cpp
-//  2213
-//
-//  Created by 진준호 on 2020/01/31.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
+#include <algorithm>
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
-int n, w[10001], memo[10001][2];
-std::vector<int> con[10001], list;
-void trace(int before, int now, bool state)
+int weight[10001], dp[10001][2];
+std::vector<int> adj[10001], selected;
+
+void buildDp(int node, int parent)
 {
-    if(state == 1)
+    dp[node][0] = 0;
+    dp[node][1] = weight[node];
+    for(int next : adj[node])
     {
-        for(std::vector<int>::iterator it = con[now].begin(); it != con[now].end(); it++)
-        {
-            if(before == *it)
-            {
-                continue;
-            }
-            trace(now, *it, false);
-        }
-        return ;
-    }
-    bool flag = false;
-    if(memo[now][0] <= memo[now][1])
-    {
-        list.push_back(now);
-        flag = true;
-    }
-    for(std::vector<int>::iterator it = con[now].begin(); it != con[now].end(); it++)
-    {
-        if(before == *it)
+        if(next == parent)
         {
             continue;
         }
-        trace(now, *it, flag);
+        buildDp(next, node);
+        dp[node][0] += std::max(dp[next][0], dp[next][1]);
+        dp[node][1] += dp[next][0];
     }
 }
-int go(int before, int now, int state)
+
+void trace(int node, int parent, bool parentSelected)
 {
-    if(before > 0 && (int)con[now].size() == 1)
+    bool take = !parentSelected && dp[node][0] <= dp[node][1];
+    if(take)
     {
-        return state ? w[now] : 0;
+        selected.push_back(node);
     }
-    int &ret = memo[now][state];
-    if(ret != -1)
+    for(int next : adj[node])
     {
-        return ret;
-    }
-    if(state == 1)
-    {
-        ret = w[now];
-    }
-    else
-    {
-        ret = 0;
-    }
-    for(std::vector<int>::iterator it = con[now].begin(); it != con[now].end(); it++)
-    {
-        if(before == *it)
+        if(next != parent)
         {
-            continue;
-        }
-        if(state == 0)
-        {
-            ret += std::max(go(now, *it, 0), go(now, *it, 1));
-        }
-        else
-        {
-            ret += go(now, *it, 0);
+            trace(next, node, take);
         }
     }
-    return ret;
 }
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    std::fill(memo[0], memo[0] + 10001 * 2, -1);
-    
+
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
     std::cin >> n;
-    for(int i = 1; i <= n; i++)
+    for(int node = 1; node <= n; node++)
     {
-        std::cin >> w[i];
+        std::cin >> weight[node];
     }
-    int s, e;
     for(int i = 0; i < n - 1; i++)
     {
-        std::cin >> s >> e;
-        con[s].push_back(e);
-        con[e].push_back(s);
+        int from, to;
+        std::cin >> from >> to;
+        adj[from].push_back(to);
+        adj[to].push_back(from);
     }
-    std::cout << std::max(go(0, 1, 0), go(0, 1, 1)) << '\n';
-    trace(0, 1, 0);
-    std::sort(list.begin(), list.end());
-    for(std::vector<int>::iterator it = list.begin(); it != list.end(); it++)
+    buildDp(1, 0);
+    std::cout << std::max(dp[1][0], dp[1][1]) << '\n';
+    trace(1, 0, false);
+    std::sort(selected.begin(), selected.end());
+    for(int node : selected)
     {
-        std::cout << *it << ' ';
+        std::cout << node << ' ';
     }
     return 0;
 }

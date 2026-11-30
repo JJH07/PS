@@ -1,94 +1,83 @@
-//
-//  main.cpp
-//  2234
-//
-//  Created by 진준호 on 2020/05/20.
 //  Copyright © 2020 진준호. All rights reserved.
-//
 
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 #include <queue>
+#include <utility>
 #include <vector>
 
-int dx[4] = {0, -1, 0, 1}, dy[4] = {-1, 0, 1, 0};
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int n, m;
-    std::cin >> m >> n;
-    int map[n + 1][m + 1], room_number[n + 1][m + 1], room_cnt = -1;
-    std::vector<int> room_size;
+constexpr int dr[4] = {0, -1, 0, 1};
+constexpr int dc[4] = {-1, 0, 1, 0};
+
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int rows, cols;
+    std::cin >> cols >> rows;
+    std::vector<std::vector<int>> walls(rows, std::vector<int>(cols));
+    std::vector<std::vector<int>> roomId(rows, std::vector<int>(cols, -1));
+    std::vector<int> roomSize;
     std::queue<std::pair<int, int>> q;
-    
-    std::fill(room_number[0], room_number[0] + (n + 1) * (m + 1), -1);
-    
-    for(int i = 0; i < n; i++)
+    for(auto &row : walls)
     {
-        for(int j = 0; j < m; j++)
+        for(int &wall : row)
         {
-            std::cin >> map[i][j];
+            std::cin >> wall;
         }
     }
-    for(int i = 0; i < n; i++)
+    for(int row = 0; row < rows; row++)
     {
-        for(int j = 0; j < m; j++)
+        for(int col = 0; col < cols; col++)
         {
-            if(room_number[i][j] == -1)
+            if(roomId[row][col] != -1)
             {
-                room_cnt++;
-                room_size.push_back(1);
-                room_number[i][j] = room_cnt;
-                q.push({i, j});
-                while(!q.empty())
+                continue;
+            }
+            int id = roomSize.size();
+            roomSize.push_back(1);
+            roomId[row][col] = id;
+            q.push({row, col});
+            while(!q.empty())
+            {
+                auto [r, c] = q.front();
+                q.pop();
+                for(int dir = 0; dir < 4; dir++)
                 {
-                    int x = q.front().first;
-                    int y = q.front().second;
-                    q.pop();
-                    for(int idx = 0; idx < 4; idx++)
+                    int nr = r + dr[dir], nc = c + dc[dir];
+                    if(nr < 0 || nc < 0 || nr >= rows || nc >= cols || roomId[nr][nc] != -1)
                     {
-                        int nx = dx[idx] + x;
-                        int ny = dy[idx] + y;
-                        if(nx < 0 || ny < 0 || nx >= n || ny >= m || room_number[nx][ny] != -1)
-                        {
-                            continue;
-                        }
-                        if(map[x][y] & (1 << idx))
-                        {
-                            continue;
-                        }
-                        room_number[nx][ny] = room_cnt;
-                        room_size[room_cnt]++;
-                        q.push({nx, ny});
+                        continue;
                     }
+                    if(walls[r][c] & (1 << dir))
+                    {
+                        continue;
+                    }
+                    roomId[nr][nc] = id;
+                    roomSize[id]++;
+                    q.push({nr, nc});
                 }
             }
         }
     }
-    int biggest = -1, two_room = -1;
-    for(int i = 0; i <= room_cnt; i++)
+    int largest = *std::max_element(roomSize.begin(), roomSize.end());
+    int merged = -1;
+    for(int row = 0; row < rows; row++)
     {
-        biggest = std::max(biggest, room_size[i]);
-    }
-    for(int i = 0; i < n; i++)
-    {
-        for(int j = 0; j < m; j++)
+        for(int col = 0; col < cols; col++)
         {
-            for(int idx = 0; idx < 4; idx++)
+            for(int dir = 2; dir < 4; dir++)
             {
-                int nx = dx[idx] + i;
-                int ny = dy[idx] + j;
-                if(nx < 0 || ny < 0 || nx >= n || ny >= m || room_number[nx][ny] == room_number[i][j])
+                int nr = row + dr[dir], nc = col + dc[dir];
+                if(nr >= rows || nc >= cols || roomId[nr][nc] == roomId[row][col])
                 {
                     continue;
                 }
-                two_room = std::max(two_room, room_size[room_number[i][j]] + room_size[room_number[nx][ny]]);
+                merged = std::max(merged, roomSize[roomId[row][col]] + roomSize[roomId[nr][nc]]);
             }
         }
     }
-    std::cout << room_cnt + 1 << '\n' << biggest << '\n' << two_room << '\n';
+    std::cout << roomSize.size() << '\n' << largest << '\n' << merged << '\n';
     return 0;
 }

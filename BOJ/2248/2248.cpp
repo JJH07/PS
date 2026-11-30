@@ -1,53 +1,54 @@
-#include <iostream>
-#include <cstring>
 #include <algorithm>
+#include <iostream>
+#include <string>
 
-typedef long long ll;
-int N, L;
-ll I, dp[32][32];
-ll solve(int n, int l)
+long long dp[32][32];
+
+long long countWays(int length, int maxOnes)
 {
-    if(n == 0 || l == 0)
+    if(length == 0 || maxOnes == 0)
     {
         return 1;
     }
-    ll &ret = dp[n][l];
-    if(ret != -1)
+    long long &result = dp[length][maxOnes];
+    if(result == -1)
     {
-        return ret;
+        result = countWays(length - 1, maxOnes) + countWays(length - 1, maxOnes - 1);
     }
-    ret = solve(n - 1, l) + (l > 0 ? solve(n - 1, l - 1) : 0);
-    return ret;
+    return result;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::fill(dp[0], dp[0] + 32 * 32, -1);
-
-    std::cin >> N >> L >> I;
-    while(1)
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    for(auto &row : dp)
     {
-        if(N == 0 || L == 0)
+        std::fill(row, row + 32, -1);
+    }
+
+    int length, maxOnes;
+    long long rank;
+    std::cin >> length >> maxOnes >> rank;
+    while(length > 0)
+    {
+        if(maxOnes == 0)
         {
-            for(int i = 0; i < N; i++)
-            {
-                std::cout << '0';
-            }
+            std::cout << std::string(length, '0');
             break;
         }
-        ll t = solve(N - 1, L);
-        if(I > t)
+        long long zeroCount = countWays(length - 1, maxOnes);
+        if(rank > zeroCount)
         {
             std::cout << '1';
-            I -= t;
-            L--;
+            rank -= zeroCount;
+            maxOnes--;
         }
         else
         {
             std::cout << '0';
         }
-        N--;
+        length--;
     }
     return 0;
 }

@@ -1,104 +1,71 @@
-//
-//  main.cpp
-//  2250
-//
-//  Created by 진준호 on 2019/12/25.
 //  Copyright © 2019 진준호. All rights reserved.
-//
 
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <stack>
+#include <utility>
 #include <vector>
-#include <climits>
 
-int map[10001][2], node_val[10001][2];
-bool visited[10001];
-int finding_root(int n)
+int main()
 {
-    int table[n + 1], ret = -1;
-    std::fill(table, table + n + 1, -1);
-    for(int i = 1; i <= n; i++)
-    {
-        int l = map[i][0];
-        int r = map[i][1];
-        if(l != -1)
-        {
-            table[l] = 1;
-        }
-        if(r != -1)
-        {
-            table[r] = 1;
-        }
-    }
-    for(int i = 1; i <= n; i++)
-    {
-        if(table[i] == -1)
-        {
-            ret = i;
-            break;
-        }
-    }
-    return ret;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int n, num, counting = 1;
-    int max_width = -1, max_idx;
-    std::stack<std::pair<int, int>> stk;
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
     std::cin >> n;
-    
-    for(int i = 1; i <= 10000; i++)
-    {
-        node_val[i][0] = INT_MAX;
-        node_val[i][1] = INT_MIN;
-    }
+    std::vector<std::array<int, 2>> children(n + 1);
+    std::vector<bool> hasParent(n + 1, false);
+    std::vector<int> minCol(n + 1, n + 1), maxCol(n + 1, 0);
     for(int i = 0; i < n; i++)
     {
-        std::cin >> num >> map[num][0] >> map[num][1];
-    }
-    int root = finding_root(n);
-    stk.push(std::make_pair(root, 1));
-    visited[root] = true;
-    while(!stk.empty())
-    {
-        std::pair<int, int> top = stk.top();
-        int cur_n = top.first;
-        int cur_lv = top.second;
-        int left = map[cur_n][0];
-        int right = map[cur_n][1];
-        if(left != -1 && !visited[left])
+        int node, left, right;
+        std::cin >> node >> left >> right;
+        children[node] = {left, right};
+        if(left != -1)
         {
-            stk.push(std::make_pair(left, cur_lv + 1));
-            visited[left] = true;
-            continue;
+            hasParent[left] = true;
         }
-        node_val[cur_lv][0] = std::min(node_val[cur_lv][0], counting);
-        node_val[cur_lv][1] = std::max(node_val[cur_lv][1], counting);
+        if(right != -1)
+        {
+            hasParent[right] = true;
+        }
+    }
+    int root = 1;
+    while(hasParent[root])
+    {
+        root++;
+    }
+
+    std::stack<std::pair<int, int>> stk;
+    int node = root, level = 1, col = 1;
+    while(node != -1 || !stk.empty())
+    {
+        while(node != -1)
+        {
+            stk.push({node, level});
+            node = children[node][0];
+            level++;
+        }
+        auto [current, depth] = stk.top();
         stk.pop();
-        counting++;
-        if(right != -1 && !visited[right])
-        {
-            stk.push(std::make_pair(right, cur_lv + 1));
-            visited[right] = true;
-        }
+        minCol[depth] = std::min(minCol[depth], col);
+        maxCol[depth] = col;
+        col++;
+        node = children[current][1];
+        level = depth + 1;
     }
-    for(int i = 1; i <= 10000; i++)
+
+    int bestLevel = 1, maxWidth = 0;
+    for(int depth = 1; depth <= n && minCol[depth] != n + 1; depth++)
     {
-        if(node_val[i][0] == INT_MAX)
+        int width = maxCol[depth] - minCol[depth] + 1;
+        if(width > maxWidth)
         {
-            break;
-        }
-        int width = node_val[i][1] - node_val[i][0] + 1;
-        if(width > max_width)
-        {
-            max_width = width;
-            max_idx = i;
+            maxWidth = width;
+            bestLevel = depth;
         }
     }
-    std::cout << max_idx << ' ' << max_width << '\n';
+    std::cout << bestLevel << ' ' << maxWidth << '\n';
     return 0;
 }

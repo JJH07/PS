@@ -1,55 +1,45 @@
+#include <algorithm>
+#include <climits>
+#include <cstdlib>
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#include <cmath>
-#include <climits>
 
-int n, dp[256][256], minimum[256][256];
-int solve(int s, int e)
-{
-    if(s == e)
-    {
-        return 0;
-    }
-    int &ret = dp[s][e];
-    if(dp[s][e] != -1)
-    {
-        return ret;
-    }
-    ret = INT_MAX;
-    for(int i = s; i < e; i++)
-    {   
-        ret = std::min(ret, solve(s, i) + solve(i + 1, e) + abs(minimum[s][i] - minimum[i + 1][e]));
-    }
-    return ret;
-}
+int dp[256][256], minRank[256][256];
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::fill(dp[0], dp[0] + 256 * 256, -1);
-
+    int n;
     std::cin >> n;
-    std::vector<int> list(n);
-    for(int i = 0; i < n; i++)
+    std::vector<int> ranks(n);
+    for(int &rank : ranks)
     {
-        std::cin >> list[i];
+        std::cin >> rank;
     }
-    for(int i = 0; i < n; i++)
+    for(int left = 0; left < n; left++)
     {
-        for(int j = i; j < n; j++)
+        minRank[left][left] = ranks[left];
+        for(int right = left + 1; right < n; right++)
         {
-            if(i == j)
+            minRank[left][right] = std::min(minRank[left][right - 1], ranks[right]);
+        }
+    }
+    for(int length = 2; length <= n; length++)
+    {
+        for(int left = 0; left + length <= n; left++)
+        {
+            int right = left + length - 1;
+            int &best = dp[left][right];
+            best = INT_MAX;
+            for(int split = left; split < right; split++)
             {
-                minimum[i][j] = list[i];
-            }
-            else
-            {
-                minimum[i][j] = std::min(minimum[i][j - 1], list[j]);
+                int cost = std::abs(minRank[left][split] - minRank[split + 1][right]);
+                best = std::min(best, dp[left][split] + dp[split + 1][right] + cost);
             }
         }
     }
-    std::cout << solve(0, n - 1) << '\n';
+    std::cout << dp[0][n - 1] << '\n';
     return 0;
 }

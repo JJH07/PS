@@ -1,44 +1,47 @@
 #include <iostream>
 #include <vector>
 
-int n, root;
-std::vector<int> IN, POST, pos;
-void find(int in_s, int in_e, int post_s, int post_e)
-{
-    if(in_s > in_e || post_s > post_e)
-    {
-        return ;
-    }
-    int root = POST[post_e];
-    int root_pos = pos[root];
+struct Range{
+    int inLeft, inRight, postLeft, postRight;
+};
 
-    std::cout << root << ' ';
-
-    int L_size = root_pos - in_s;
-    find(in_s, root_pos - 1, post_s, post_s + L_size - 1);
-    find(root_pos + 1, in_e, post_s + L_size, post_e - 1);
-}
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
     std::cin >> n;
-    IN.resize(n);
-    POST.resize(n);
-    pos.resize(n + 1);
+    std::vector<int> postorder(n), pos(n + 1);
     for(int i = 0; i < n; i++)
     {
-        std::cin >> IN[i];
+        int node;
+        std::cin >> node;
+        pos[node] = i;
     }
-    for(int i = 0; i < n; i++)
+    for(int &node : postorder)
     {
-        std::cin >> POST[i];
+        std::cin >> node;
     }
-    for(int i = 0; i < n; i++)
+
+    std::vector<Range> stack{{0, n - 1, 0, n - 1}};
+    while(!stack.empty())
     {
-        pos[IN[i]] = i; 
+        auto [inLeft, inRight, postLeft, postRight] = stack.back();
+        stack.pop_back();
+        int root = postorder[postRight];
+        int rootPos = pos[root];
+        int leftSize = rootPos - inLeft;
+        std::cout << root << ' ';
+
+        if(rootPos < inRight)
+        {
+            stack.push_back({rootPos + 1, inRight, postLeft + leftSize, postRight - 1});
+        }
+        if(inLeft < rootPos)
+        {
+            stack.push_back({inLeft, rootPos - 1, postLeft, postLeft + leftSize - 1});
+        }
     }
-    find(0, n - 1, 0, n - 1);
     return 0;
 }

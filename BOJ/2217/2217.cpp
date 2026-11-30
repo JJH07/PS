@@ -1,27 +1,26 @@
-#include<bits/stdc++.h>
+#include <algorithm>
+#include <iostream>
+#include <vector>
 
-int n;
-std::vector<int> rope;
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::cout.tie(NULL);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<int> ropes(n);
+    for(int &rope : ropes)
     {
-        int t;
-        std::cin >> t;
-        rope.push_back(t);
+        std::cin >> rope;
     }
-    std::sort(rope.begin(), rope.end());
+    std::sort(ropes.begin(), ropes.end());
 
-    int w = 0;
+    int maxWeight = 0;
     for(int i = 0; i < n; i++)
     {
-        w = std::max(w, rope[i] * (n - i));
+        maxWeight = std::max(maxWeight, ropes[i] * (n - i));
     }
-    std::cout << w;
+    std::cout << maxWeight;
     return 0;
 }

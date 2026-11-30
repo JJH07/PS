@@ -1,77 +1,77 @@
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
-#include <algorithm>
-typedef std::pair<int, int> pii;
-int map[9][9], row[9][10], col[9][10], block[9][10], list_sz;
-std::vector<pii> list;
-void init()
+
+int grid[9][9];
+bool rowUsed[9][10], colUsed[9][10], boxUsed[9][10];
+std::vector<std::pair<int, int>> blanks;
+
+void readGrid()
 {
-    for(int i = 0; i < 9; i++)
+    for(int row = 0; row < 9; row++)
     {
-        std::string t;
-        std::cin >> t;
-        for(int j = 0; j < 9; j++)
+        std::string line;
+        std::cin >> line;
+        for(int col = 0; col < 9; col++)
         {
-            map[i][j] = t[j] - '0';
-        }
-    }
-    for(int i = 0; i < 9; i++)
-    {
-        for(int j = 0; j < 9; j++)
-        {
-            if(map[i][j] == 0)
+            int value = line[col] - '0';
+            grid[row][col] = value;
+            if(value == 0)
             {
-                list.push_back({i, j});
+                blanks.push_back({row, col});
             }
             else
             {
-                row[i][map[i][j]] = 1;
-                col[j][map[i][j]] = 1;
-                block[(i / 3) * 3 + (j / 3)][map[i][j]] = 1;
+                rowUsed[row][value] = true;
+                colUsed[col][value] = true;
+                boxUsed[(row / 3) * 3 + col / 3][value] = true;
             }
         }
     }
-    list_sz = (int)list.size();
 }
-bool dfs(int idx)
+
+bool solve(std::size_t index)
 {
-    if(idx == list_sz)
+    if(index == blanks.size())
     {
         return true;
     }
-    pii &now = list[idx];
-    int block_idx = (now.first / 3) * 3 + (now.second / 3);
-    for(int i = 1; i <= 9; i++)
+    auto [row, col] = blanks[index];
+    int box = (row / 3) * 3 + col / 3;
+    for(int value = 1; value <= 9; value++)
     {
-        if(!row[now.first][i] && !col[now.second][i] && !block[block_idx][i])
+        if(rowUsed[row][value] || colUsed[col][value] || boxUsed[box][value])
         {
-            row[now.first][i] = 1;
-            col[now.second][i] = 1;
-            block[block_idx][i] = 1;
-            if(dfs(idx + 1))
-            {
-                map[now.first][now.second] = i;
-                return true;
-            }
-            row[now.first][i] = 0;
-            col[now.second][i] = 0;
-            block[block_idx][i] = 0;
+            continue;
         }
+        rowUsed[row][value] = true;
+        colUsed[col][value] = true;
+        boxUsed[box][value] = true;
+        if(solve(index + 1))
+        {
+            grid[row][col] = value;
+            return true;
+        }
+        rowUsed[row][value] = false;
+        colUsed[col][value] = false;
+        boxUsed[box][value] = false;
     }
     return false;
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    init();
-    dfs(0);
-    for(int i = 0; i < 9; i++)
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    readGrid();
+    solve(0);
+    for(const auto &row : grid)
     {
-        for(int j = 0; j < 9; j++)
+        for(int value : row)
         {
-            std::cout << map[i][j];
+            std::cout << value;
         }
         std::cout << '\n';
     }
