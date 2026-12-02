@@ -1,20 +1,22 @@
-#include <bits/stdc++.h>
+#include <cstdlib>
+#include <iostream>
 
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    std::cin.tie(nullptr);
+
     int n;
     std::cin >> n;
-    for(int i = 1; i < n * 2; i++)
+    for(int row = 1; row < n * 2; row++)
     {
-        int blank = std::abs(n - i);
-        for(int b = 0; b < blank; b++)
+        const int spaces = std::abs(n - row);
+        const int stars = n * 2 - 1 - spaces * 2;
+        for(int i = 0; i < spaces; i++)
         {
             std::cout << ' ';
         }
-        for(int s = 0; s < n * 2 - 1 - (blank * 2); s++)
+        for(int i = 0; i < stars; i++)
         {
             std::cout << '*';
         }

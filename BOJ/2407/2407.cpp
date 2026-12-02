@@ -1,69 +1,50 @@
-//
-//  main.cpp
-//  2407
-//
-//  Created by 진준호 on 2019/12/30.
-//  Copyright © 2019 진준호. All rights reserved.
-//
+// Copyright © 2019 진준호. All rights reserved.
 
-#include <iostream>
 #include <algorithm>
-struct number{
-    int len;
-    int number[16];
+#include <cstdio>
+#include <vector>
+
+constexpr int BASE = 10000000;
+struct BigInt{
+    int len = 1;
+    int digits[16] = {};
 };
-number list[101][101];
-void get(int n, int m)
+
+void add(BigInt &sum, const BigInt &value)
 {
-    if(n == m || n == 0 || m == 0)
+    const int len = std::max(sum.len, value.len);
+    int carry = 0;
+    for(int i = 0; i < len; i++)
     {
-        list[n][m].len = 1;
-        list[n][m].number[0] = 1;
+        int digit = sum.digits[i] + value.digits[i] + carry;
+        sum.digits[i] = digit % BASE;
+        carry = digit / BASE;
     }
-    else
+    sum.len = len;
+    if(carry != 0)
     {
-        number &p = list[n-1][m-1];
-        number &q = list[n-1][m];
-        number &now = list[n][m];
-        now.len = std::max(p.len, q.len);
-        for(int i = 0; i < now.len; i++)
-        {
-            int v = (p.number[i] + q.number[i] + now.number[i]);
-            now.number[i] = v % 10000000;
-            now.number[i+1] += v / 10000000;
-        }
-        if(now.number[now.len] > 0)
-        {
-            now.len++;
-        }
+        sum.digits[sum.len++] = carry;
     }
 }
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    int n, m, size;
-    
-    scanf("%d %d", &n, &m);
-    for(int i = 0; i <= n; i++)
+int main()
+{
+    int n, m;
+    std::scanf("%d %d", &n, &m);
+    std::vector<BigInt> dp(m + 1);
+    dp[0].digits[0] = 1;
+    for(int i = 1; i <= n; i++)
     {
-        for(int j = 0; j <= i; j++)
+        for(int j = std::min(i, m); j >= 1; j--)
         {
-            get(i, j);
+            add(dp[j], dp[j - 1]);
         }
     }
-    size = list[n][m].len;
-    if(size == 1)
+    const BigInt &answer = dp[m];
+    std::printf("%d", answer.digits[answer.len - 1]);
+    for(int i = answer.len - 2; i >= 0; i--)
     {
-        printf("%d", list[n][m].number[0]);
+        std::printf("%07d", answer.digits[i]);
     }
-    else
-    {
-        printf("%d", list[n][m].number[size - 1]);
-        for(int k = size - 2; k >= 0; k--)
-        {
-            printf("%07d", list[n][m].number[k]);
-        }
-    }
-    printf("\n");
+    std::printf("\n");
     return 0;
 }

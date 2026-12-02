@@ -1,48 +1,53 @@
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#define MAX 5000
-typedef long long ll;
-int n;
-std::vector<ll> list;
+
+using ll = long long;
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<ll> values(n);
+    for(ll &value : values)
     {
-        ll number;
-        std::cin >> number;
-        list.push_back(number);
+        std::cin >> value;
     }
-    std::sort(list.begin(), list.end());
+    std::sort(values.begin(), values.end());
 
-    ll L, M, R, Sum = (ll)1e12;
-    for(int l = 0; l < n - 2; l++)
+    ll answer[3] = {values[0], values[1], values.back()};
+    ll bestSum = answer[0] + answer[1] + answer[2];
+    for(int i = 0; i < n - 2 && bestSum != 0; i++)
     {
-        int m = l + 1, r = n - 1;
-        while(m < r)
+        int left = i + 1, right = n - 1;
+        while(left < right)
         {
-            ll temp = list[l] + list[m] + list[r];
-            if(std::abs(Sum) > std::abs(temp))
+            ll sum = values[i] + values[left] + values[right];
+            if(std::abs(sum) < std::abs(bestSum))
             {
-                Sum = temp;
-                L = list[l];
-                M = list[m];
-                R = list[r];
+                bestSum = sum;
+                answer[0] = values[i];
+                answer[1] = values[left];
+                answer[2] = values[right];
             }
-            if(temp < 0)
+            if(sum == 0)
             {
-                m++;
+                break;
+            }
+            if(sum < 0)
+            {
+                left++;
             }
             else
             {
-                r--;
+                right--;
             }
         }
     }
-    std::cout << L << ' ' << M << ' ' << R << '\n';
+    std::cout << answer[0] << ' ' << answer[1] << ' ' << answer[2] << '\n';
     return 0;
 }

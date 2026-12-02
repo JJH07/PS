@@ -1,58 +1,49 @@
 #include <iostream>
-#include <vector>
-#include <cstring>
-#define MAX 501
-int n, m;
-bool link[MAX][MAX];
+
+constexpr int MAX = 501;
+bool reach[MAX][MAX];
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
     for(int i = 0; i < m; i++)
     {
-        int a, b;
-        std::cin >> a >> b;
-        link[a][b] = true;
+        int from, to;
+        std::cin >> from >> to;
+        reach[from][to] = true;
     }
-    for(int k = 1; k <= n; k++)
+    for(int mid = 1; mid <= n; mid++)
     {
-        for(int i = 1; i <= n; i++)
+        for(int from = 1; from <= n; from++)
         {
-            for(int j = 1; j <= n; j++)
+            if(!reach[from][mid])
             {
-                if(link[i][j])
-                {
-                    continue;
-                }
-                if(link[i][k] && link[k][j])
-                {   
-                    link[i][j] = true;
-                }
+                continue;
+            }
+            for(int to = 1; to <= n; to++)
+            {
+                reach[from][to] = reach[from][to] || reach[mid][to];
             }
         }
     }
-    int ans = 0;
-    for(int i = 1; i <= n; i++)
+    int count = 0;
+    for(int node = 1; node <= n; node++)
     {
-        int count = 0;
-        for(int j = 1; j <= n; j++)
+        int known = 0;
+        for(int other = 1; other <= n; other++)
         {
-            if(link[i][j])
-            {
-                count++;
-            }
-            if(link[j][i])
-            {
-                count++;
-            }
+            known += reach[node][other];
+            known += reach[other][node];
         }
-        if(count == n - 1)
+        if(known == n - 1)
         {
-            ans++;
+            count++;
         }
     }
-    std::cout << ans << '\n';
+    std::cout << count << '\n';
     return 0;
 }

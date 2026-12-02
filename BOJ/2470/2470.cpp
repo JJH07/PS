@@ -1,45 +1,49 @@
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <vector>
-#include <climits>
-#include <algorithm>
-typedef long long ll;
 
-int n;
-std::vector<ll> list;
+using ll = long long;
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<ll> values(n);
+    for(ll &value : values)
     {
-        ll number;
-        std::cin >> number;
-        list.push_back(number);
+        std::cin >> value;
     }
-    std::sort(list.begin(), list.end());
+    std::sort(values.begin(), values.end());
 
-    auto l = list.begin(), r = list.end() - 1;
-    ll x = *l, y = *r, sum = *l + *r;
-    while(l < r)
+    int left = 0, right = n - 1;
+    ll first = values[left], second = values[right];
+    ll bestSum = first + second;
+    while(left < right)
     {
-        ll temp = *l + *r;
-        if(abs(sum) > abs(temp))
+        ll sum = values[left] + values[right];
+        if(std::abs(sum) < std::abs(bestSum))
         {
-            sum = temp;
-            x = *l;
-            y = *r;
+            bestSum = sum;
+            first = values[left];
+            second = values[right];
         }
-        if(temp <= 0)
+        if(sum == 0)
         {
-            l++;
+            break;
+        }
+        if(sum < 0)
+        {
+            left++;
         }
         else
         {
-            r--;
+            right--;
         }
     }
-    std::cout << x << ' ' << y << '\n';
+    std::cout << first << ' ' << second << '\n';
     return 0;
 }

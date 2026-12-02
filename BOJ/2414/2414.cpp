@@ -1,29 +1,27 @@
+#include <algorithm>
 #include <iostream>
-#include <cstring>
 #include <string>
 #include <vector>
-#include <algorithm>
 
-#define MAX 53
-#define MAXLINE 2503
+constexpr int MAX = 53;
+constexpr int MAX_LINE = 2503;
+int rowId[MAX][MAX], match[MAX_LINE];
+char grid[MAX][MAX];
+std::vector<int> adj[MAX_LINE];
+bool visited[MAX_LINE];
 
-int n, m, X[MAX][MAX], Y[MAX][MAX], d[MAXLINE];
-char map[MAX][MAX];
-std::vector<int> adj[MAXLINE];
-bool check[MAXLINE];
-
-bool dfs(int i)
+bool dfs(int row)
 {
-    if(check[i])
+    if(visited[row])
     {
         return false;
     }
-    check[i] = true;
-    for(auto j : adj[i])
+    visited[row] = true;
+    for(int col : adj[row])
     {
-        if(d[j] == 0 || dfs(d[j]))
+        if(match[col] == 0 || dfs(match[col]))
         {
-            d[j] = i;
+            match[col] = row;
             return true;
         }
     }
@@ -31,72 +29,63 @@ bool dfs(int i)
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
-    for(int i = 1; i <= n; i++)
+    for(int row = 1; row <= n; row++)
     {
-        std::string tmp;
-        std::cin >> tmp;
-        for(int j = 1; j <= m; j++)
+        std::string line;
+        std::cin >> line;
+        for(int col = 1; col <= m; col++)
         {
-            map[i][j] = tmp[j - 1];
+            grid[row][col] = line[col - 1];
         }
     }
 
-    int L_MAX = 0;
-    for(int i = 1; i <= n; i++)
+    int rowCount = 0;
+    for(int row = 1; row <= n; row++)
     {
-        for(int j = 1; j <= m; j++)
+        for(int col = 1; col <= m; col++)
         {
-            if(map[i][j] == '.')
+            if(grid[row][col] == '.')
             {
                 continue;
             }
-            if(map[i][j - 1] != '*')
+            if(grid[row][col - 1] != '*')
             {
-                L_MAX++;
+                rowCount++;
             }
-            X[i][j] = L_MAX;
+            rowId[row][col] = rowCount;
         }
     }
-    int R_MAX = 0;
-    for(int j = 1; j <= m; j++)
+    int colCount = 0;
+    for(int col = 1; col <= m; col++)
     {
-        for(int i = 1; i <= n; i++)
+        for(int row = 1; row <= n; row++)
         {
-            if(map[i][j] == '.')
+            if(grid[row][col] == '.')
             {
                 continue;
             }
-            if(map[i - 1][j] != '*')
+            if(grid[row - 1][col] != '*')
             {
-                R_MAX++;
+                colCount++;
             }
-            Y[i][j] = R_MAX;
+            adj[rowId[row][col]].push_back(colCount);
         }
     }
-    for(int i = 1; i <= n; i++)
+
+    int count = 0;
+    for(int row = 1; row <= rowCount; row++)
     {
-        for(int j = 1; j <= m; j++)
+        std::fill(visited + 1, visited + rowCount + 1, false);
+        if(dfs(row))
         {
-            if(map[i][j] == '.')
-            {
-                continue;
-            }
-            adj[X[i][j]].push_back(Y[i][j]);
+            count++;
         }
     }
-    int ans = 0;
-    for(int i = 1; i <= L_MAX; i++)
-    {
-        std::memset(check, 0, sizeof(check));
-        if(dfs(i))
-        {
-            ans++;
-        }
-    }
-    std::cout << ans << '\n';
+    std::cout << count << '\n';
     return 0;
 }

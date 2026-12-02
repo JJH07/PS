@@ -1,87 +1,90 @@
-#include <iostream>
-#include <vector>
-#include <cstring>
-#include <queue>
 #include <algorithm>
-#define MAX 302
-int n, k, d, Source = 0, Sink = MAX - 1;
-int Capacity[MAX][MAX], Flow[MAX][MAX];
-std::vector<int> edges[MAX];
-void Linking(int u, int v, int Cap)
+#include <climits>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+constexpr int MAX = 302;
+constexpr int SOURCE = 0, SINK = MAX - 1, FOOD_OFFSET = 200;
+int capacity[MAX][MAX], flow[MAX][MAX];
+std::vector<int> adj[MAX];
+
+void addEdge(int from, int to, int cap)
 {
-    Capacity[u][v] = Cap;
-    edges[u].push_back(v);
-    edges[v].push_back(u);
+    capacity[from][to] = cap;
+    adj[from].push_back(to);
+    adj[to].push_back(from);
 }
-int Max_Flow()
+int maxFlow()
 {
-    int ret = 0;
-    while(1)
+    int total = 0;
+    while(true)
     {
-        std::vector<int> Before(MAX, -1);
+        int parent[MAX];
+        std::fill(parent, parent + MAX, -1);
+        parent[SOURCE] = SOURCE;
         std::queue<int> q;
-
-        q.push(Source);
-        while(!q.empty())
+        q.push(SOURCE);
+        while(!q.empty() && parent[SINK] == -1)
         {
-            int now = q.front();
+            int node = q.front();
             q.pop();
-
-            for(int next : edges[now])
+            for(int next : adj[node])
             {
-                if(Before[next] == -1 && Capacity[now][next] > Flow[now][next])
+                if(parent[next] == -1 && capacity[node][next] > flow[node][next])
                 {
+                    parent[next] = node;
                     q.push(next);
-                    Before[next] = now;
-                    if(next == Sink)
+                    if(next == SINK)
                     {
                         break;
                     }
                 }
             }
         }
-        if(Before[Sink] == -1)
+        if(parent[SINK] == -1)
         {
             break;
         }
-        int flow = 1e9;
-        for(int n = Sink; n != Source; n = Before[n])
+        int amount = INT_MAX;
+        for(int node = SINK; node != SOURCE; node = parent[node])
         {
-            flow = std::min(flow, Capacity[Before[n]][n] - Flow[Before[n]][n]);
+            amount = std::min(amount, capacity[parent[node]][node] - flow[parent[node]][node]);
         }
-        for(int n = Sink; n != Source; n = Before[n])
+        for(int node = SINK; node != SOURCE; node = parent[node])
         {
-            Flow[Before[n]][n] += flow;
-            Flow[n][Before[n]] -= flow;
+            flow[parent[node]][node] += amount;
+            flow[node][parent[node]] -= amount;
         }
-        ret += flow;
+        total += amount;
     }
-    return ret;
+    return total;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, k, d;
     std::cin >> n >> k >> d;
-    for(int i = 1; i <= d; i++)
-    {   
-        int Cap;
-        std::cin >> Cap;
-        Linking(i + 200, Sink, Cap);
-    }
-    for(int i = 1; i <= n; i++)
+    for(int food = 1; food <= d; food++)
     {
-        Linking(Source, i, k);
-        int c;
-        std::cin >> c;
-        while(c--)
+        int cap;
+        std::cin >> cap;
+        addEdge(food + FOOD_OFFSET, SINK, cap);
+    }
+    for(int person = 1; person <= n; person++)
+    {
+        addEdge(SOURCE, person, k);
+        int count;
+        std::cin >> count;
+        while(count--)
         {
-            int Food;
-            std::cin >> Food;
-            Linking(i, Food + 200, 1);
+            int food;
+            std::cin >> food;
+            addEdge(person, food + FOOD_OFFSET, 1);
         }
     }
-    std::cout << Max_Flow() << '\n';
+    std::cout << maxFlow() << '\n';
     return 0;
 }
