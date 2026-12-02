@@ -36,7 +36,7 @@ int main()
             std::cin >> pos;
             if(pos == 1)
             {
-                adj[i + j + 1].push_back(5 - i + j);
+                adj[i + j + 1].push_back(n - i + j);
             }
         }
     }

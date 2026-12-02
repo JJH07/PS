@@ -47,11 +47,15 @@ int main()
         {
             int nextRow = current.row + dr[current.dir] * step;
             int nextCol = current.col + dc[current.dir] * step;
+            if(nextRow <= 0 || nextCol <= 0 || nextRow > n || nextCol > m)
+            {
+                break;
+            }
             if(grid[nextRow][nextCol] == 1)
             {
                 break;
             }
-            if(nextRow <= 0 || nextCol <= 0 || nextRow > n || nextCol > m || visited[nextRow][nextCol][current.dir] == 1)
+            if(visited[nextRow][nextCol][current.dir] == 1)
             {
                 continue;
             }

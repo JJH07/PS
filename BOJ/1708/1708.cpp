@@ -22,7 +22,7 @@ struct Point{
 };
 ll ccw(const Point &a, const Point &b, const Point &c)
 {
-    return 1LL * (a.x * b.y + b.x * c.y + c.x * a.y - a.y * b.x - b.y * c.x - c.y * a.x);
+    return 1LL * (b.x - a.x) * (c.y - a.y) - 1LL * (b.y - a.y) * (c.x - a.x);
 }
 int main()
 {

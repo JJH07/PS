@@ -8,16 +8,13 @@ int main()
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    long long n, type = 1, factorial[21], rank, used[21];
+    long long n, type = 1, factorial[21], rank;
+    bool used[21] = {};
 
     factorial[0] = 1;
     for(int i = 1; i <= 20; i++)
     {
         factorial[i] = factorial[i-1] * i;
-    }
-    for(int i = 1; i <= 21; i++)
-    {
-        used[i] = 0;
     }
 
     std::cin >> n >> type;

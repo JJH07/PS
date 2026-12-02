@@ -31,7 +31,7 @@ int main()
         }
         else
         {
-            sum += (ch - 'A' + 1);
+            sum += (ch - 'A' + 27);
         }
     }
 

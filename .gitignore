@@ -1,32 +1,19 @@
-# Compiler outputs; keep source files and the existing problem directories.
+# Extensionless executables in solution directories.
+/BOJ/**/*
+/Codeforces/**/*
+!/BOJ/**/
+!/Codeforces/**/
+!/BOJ/**/*.*
+!/Codeforces/**/*.*
+
+# Compiler outputs.
 *.exe
 *.out
 *.o
 *.obj
 *.bin
+/build/
 __pycache__/
-
-# Extensionless executables for the reviewed BOJ problems.
-/BOJ/1005/1005
-/BOJ/1006/1006
-/BOJ/1007/1007
-/BOJ/1016/1016
-/BOJ/1017/1017
-/BOJ/1018/1018
-/BOJ/1019/1019
-/BOJ/1021/1021
-/BOJ/1022/1022
-/BOJ/1024/1024
-/BOJ/1026/1026
-/BOJ/1028/1028
-/BOJ/1029/1029
-/BOJ/1037/1037
-/BOJ/1043/1043
-/BOJ/1057/1057
-/BOJ/1058/1058
-/BOJ/1069/1069
-/BOJ/1072/1072
-/BOJ/1074/1074
 
 # Local verification script.
 /verify.py

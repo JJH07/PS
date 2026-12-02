@@ -43,7 +43,7 @@ int main()
     }
 
 
-    while(!(std::cin >> white[playerCount] >> black[playerCount]).eof())
+    while(std::cin >> white[playerCount] >> black[playerCount])
     {
         playerCount++;
     }

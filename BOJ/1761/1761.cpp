@@ -74,7 +74,7 @@ int main()
         adj[b].push_back({a, c});
     }
     buildTree();
-    for(int j = 0; j < LOG; j++)
+    for(int j = 0; j + 1 < LOG; j++)
     {
         for(int i = 1; i <= n; i++)
         {

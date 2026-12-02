@@ -2,7 +2,8 @@
 
 #include <iostream>
 #include <vector>
-long long build(const std::vector<long long> &values, std::vector<long long> &tree, int node, int start, int end)
+using Sum = __int128;
+Sum build(const std::vector<long long> &values, std::vector<Sum> &tree, int node, int start, int end)
 {
     if(start == end)
     {
@@ -10,7 +11,7 @@ long long build(const std::vector<long long> &values, std::vector<long long> &tr
     }
     return tree[node] = build(values, tree, node * 2, start, (start + end) / 2) + build(values, tree, node * 2 + 1, (start + end) / 2 + 1, end);
 }
-long long querySum(const std::vector<long long> &tree, int node, int start, int end, int left, int right)
+Sum querySum(const std::vector<Sum> &tree, int node, int start, int end, int left, int right)
 {
     if(left > end || right < start)
     {
@@ -22,25 +23,27 @@ long long querySum(const std::vector<long long> &tree, int node, int start, int 
     }
     return querySum(tree, node * 2, start, (start + end) / 2, left, right) + querySum(tree, node * 2 + 1, (start + end) / 2 + 1, end, left, right);
 }
-void update(std::vector<long long> &tree, int node, int start, int end, int index, long long diff)
+void update(std::vector<Sum> &tree, int node, int start, int end, int index, long long value)
 {
     if(start > index || end < index)
     {
         return;
     }
-    tree[node] += diff;
-    if(start != end)
+    if(start == end)
     {
-        const int mid = (start + end) / 2;
-        if(index <= mid)
-        {
-            update(tree, node * 2, start, mid, index, diff);
-        }
-        else
-        {
-            update(tree, node * 2 + 1, mid + 1, end, index, diff);
-        }
+        tree[node] = value;
+        return;
     }
+    const int mid = (start + end) / 2;
+    if(index <= mid)
+    {
+        update(tree, node * 2, start, mid, index, value);
+    }
+    else
+    {
+        update(tree, node * 2 + 1, mid + 1, end, index, value);
+    }
+    tree[node] = tree[node * 2] + tree[node * 2 + 1];
 }
 int main()
 {
@@ -54,7 +57,8 @@ int main()
     {
         base *= 2;
     }
-    std::vector<long long> values(n), tree(base * 2);
+    std::vector<long long> values(n);
+    std::vector<Sum> tree(base * 2);
     for(int i = 0; i < n; i++)
     {
         std::cin >> values[i];
@@ -69,14 +73,13 @@ int main()
             int b;
             long long c;
             std::cin >> b >> c;
-            update(tree, 1, 0, n - 1, b - 1, c - values[b - 1]);
-            values[b - 1] = c;
+            update(tree, 1, 0, n - 1, b - 1, c);
         }
         else
         {
             int b, c;
             std::cin >> b >> c;
-            std::cout << querySum(tree, 1, 0, n - 1, b - 1, c - 1) << '\n';
+            std::cout << static_cast<long long>(querySum(tree, 1, 0, n - 1, b - 1, c - 1)) << '\n';
         }
     }
     return 0;
