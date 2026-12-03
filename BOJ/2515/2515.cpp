@@ -1,46 +1,34 @@
-//
-//  main.cpp
-//  2515
-//
-//  Created by 진준호 on 2020/01/29.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
-#include <iostream>
-#include <vector>
 #include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
 
-int n, s, dp[300001], jump[300001];
-std::vector<std::pair<int, int>> art;
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    std::fill(dp, dp + 300001, 0);
-    
-    int H, C, jump_idx = 0;
-    std::cin >> n >> s;
-    art.push_back(std::make_pair(0, 0));
-    for(int i = 0; i < n; i++)
-    {
-        std::cin >> H >> C;
-        art.push_back(std::make_pair(H, C));
-    }
-    std::sort(art.begin(), art.end());
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, gap;
+    std::cin >> n >> gap;
+    std::vector<std::pair<int, int>> art(n + 1);
+    std::vector<int> dp(n + 1);
     for(int i = 1; i <= n; i++)
     {
-        while(1)
+        std::cin >> art[i].first >> art[i].second;
+    }
+    std::sort(art.begin(), art.end());
+
+    int prev = 0;
+    for(int i = 1; i <= n; i++)
+    {
+        auto [height, price] = art[i];
+        while(prev + 1 < i && height - art[prev + 1].first >= gap)
         {
-            if(art[i].first - art[jump_idx + 1].first < s)
-            {
-                break;
-            }
-            jump_idx++;
+            prev++;
         }
-        dp[i] = std::max(dp[i-1], dp[jump_idx] + art[i].second);
+        dp[i] = std::max(dp[i - 1], dp[prev] + price);
     }
     std::cout << dp[n] << '\n';
     return 0;

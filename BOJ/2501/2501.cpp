@@ -1,19 +1,21 @@
-#include<bits/stdc++.h>
+#include <iostream>
 
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::vector<int> v;
+    std::cin.tie(nullptr);
+
     int n, k;
     std::cin >> n >> k;
-    for(int i = 1; i <= n; i++)
+    int count = 0;
+    for(int divisor = 1; divisor <= n; divisor++)
     {
-        if(n % i == 0)
+        if(n % divisor == 0 && ++count == k)
         {
-            v.push_back(i);
+            std::cout << divisor << '\n';
+            return 0;
         }
     }
-    std::cout << (v.size() >= k ? v[k - 1] : 0) << '\n';
+    std::cout << 0 << '\n';
     return 0;
 }

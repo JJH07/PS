@@ -1,60 +1,69 @@
-#include <iostream>
 #include <algorithm>
-#define MAX 500000
+#include <iostream>
+#include <utility>
+#include <vector>
 
-typedef std::pair<int, int> PII;
-int n, tree[MAX * 4];
-PII list[MAX];
-bool comp(const PII &a, const PII &b)
+int query(const std::vector<int> &tree, int node, int start, int end, int right)
 {
-    return a.second < b.second;
-}
-int sum(int node, int start, int end, int left, int right)
-{
-    if(end < left || right < start)
+    if(start > right)
     {
         return 0;
     }
-    if(left <= start && end <= right)
+    if(end <= right)
     {
         return tree[node];
     }
-    return sum(node * 2, start, (start + end) / 2, left, right) + sum(node * 2 + 1, (start + end) / 2 + 1, end, left, right);
+    const int mid = (start + end) / 2;
+    return query(tree, node * 2, start, mid, right) + query(tree, node * 2 + 1, mid + 1, end, right);
 }
-void update(int node, int start, int end, int val)
+void add(std::vector<int> &tree, int node, int start, int end, int index)
 {
-    if(val < start || end < val)
-    {
-        return ;
-    }
     tree[node]++;
-    if(start != end)
+    if(start == end)
     {
-        update(node * 2, start, (start + end) / 2, val);
-        update(node * 2 + 1, (start + end) / 2 + 1, end, val);
+        return;
+    }
+    const int mid = (start + end) / 2;
+    if(index <= mid)
+    {
+        add(tree, node * 2, start, mid, index);
+    }
+    else
+    {
+        add(tree, node * 2 + 1, mid + 1, end, index);
     }
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<int> rank(n);
     {
-        std::cin >> list[i].first;
-        list[i].second = i;
+        std::vector<std::pair<int, int>> runners(n);
+        for(int i = 0; i < n; i++)
+        {
+            std::cin >> runners[i].first;
+            runners[i].second = i;
+        }
+        std::sort(runners.begin(), runners.end());
+        for(int i = 0; i < n; i++)
+        {
+            rank[runners[i].second] = i;
+        }
     }
-    std::sort(list, list + n);
-    for(int i = 0; i < n; i++)
+    int base = 1;
+    while(base < n)
     {
-        list[i].first = i;
+        base *= 2;
     }
-    std::sort(list, list + n, comp);
+    std::vector<int> tree(base * 2);
     for(int i = 0; i < n; i++)
     {
-        std::cout <<  1 + i - sum(1, 0, n - 1, 0, list[i].first) << '\n';
-        update(1, 0, n - 1, list[i].first);
+        std::cout << 1 + i - query(tree, 1, 0, n - 1, rank[i]) << '\n';
+        add(tree, 1, 0, n - 1, rank[i]);
     }
     return 0;
 }

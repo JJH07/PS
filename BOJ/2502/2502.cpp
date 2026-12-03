@@ -1,27 +1,25 @@
 #include <iostream>
-#define MAX 31
 
-int dp[MAX];
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    dp[1] = 1;
-    dp[2] = 1;
-    for(int i = 3; i < MAX; i++)
+    int day, total;
+    std::cin >> day >> total;
+    int aCoef = 1, bCoef = 1;
+    for(int i = 4; i <= day; i++)
     {
-        dp[i] = dp[i - 1] + dp[i - 2];
+        int next = aCoef + bCoef;
+        aCoef = bCoef;
+        bCoef = next;
     }
-    int D, K, A, B;
-    std::cin >> D >> K;
-    A = dp[D - 2];
-    B = dp[D - 1];
-    for(int i = 1; i <= K / D; i++)
+    for(int first = 1; first <= total / day; first++)
     {
-        if((K - i * A) % B == 0)
+        int remaining = total - first * aCoef;
+        if(remaining % bCoef == 0)
         {
-            std::cout << i << '\n' << (K - i * A) / B;
+            std::cout << first << '\n' << remaining / bCoef;
             break;
         }
     }

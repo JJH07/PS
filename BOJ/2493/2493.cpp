@@ -1,30 +1,26 @@
 #include <iostream>
 #include <stack>
-typedef std::pair<int, int> pii;
-int n;
-std::stack<pii> stk;
+#include <utility>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 1; i <= n; i++)
+    std::stack<std::pair<int, int>> towers;
+    for(int index = 1; index <= n; index++)
     {
-        int h, ans = 0;
-        std::cin >> h;
-        while(!stk.empty())
+        int height;
+        std::cin >> height;
+        while(!towers.empty() && towers.top().first <= height)
         {
-            auto [n, idx] = stk.top();
-            if(n > h)
-            {
-                ans = idx;
-                break;
-            }
-            stk.pop();
+            towers.pop();
         }
-        stk.push({h, i});
-        std::cout << ans << '\n';
+        int receiver = towers.empty() ? 0 : towers.top().second;
+        towers.push({height, index});
+        std::cout << receiver << '\n';
     }
     return 0;
 }

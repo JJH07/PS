@@ -1,47 +1,42 @@
 #include <iostream>
 #include <stack>
 #include <string>
-typedef std::pair<char, int> pci;
-std::string str;
-int solve()
+#include <utility>
+
+int evaluate(const std::string &text)
 {
-    std::stack<pci> stk;
-    int num = 0;
-    for(char c : str)
+    std::stack<std::pair<char, int>> brackets;
+    int value = 0;
+    for(char ch : text)
     {
-        if(c == '(' || c == '[')
+        if(ch == '(' || ch == '[')
         {
-            stk.push({c, num});
-            num = 0;
+            brackets.push({ch, value});
+            value = 0;
             continue;
         }
-        if(stk.empty())
+        if(brackets.empty())
         {
             return 0;
         }
-        pci top = stk.top();
-        stk.pop();
-        if((top.first == '(' && c != ')') || (top.first == '[' && c != ']'))
+        auto [open, prefix] = brackets.top();
+        brackets.pop();
+        if((open == '(' && ch != ')') || (open == '[' && ch != ']'))
         {
             return 0;
         }
-        if(c == ')')
-        {
-            num = (num == 0 ? 2 : num * 2) + top.second;
-        }
-        else
-        {
-            num = (num == 0 ? 3 : num * 3) + top.second;
-        }
+        const int factor = ch == ')' ? 2 : 3;
+        value = (value == 0 ? 1 : value) * factor + prefix;
     }
-    return stk.empty() ? num : 0;
+    return brackets.empty() ? value : 0;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::cin >> str;
-    std::cout << solve() << '\n';
+    std::string text;
+    std::cin >> text;
+    std::cout << evaluate(text) << '\n';
     return 0;
 }

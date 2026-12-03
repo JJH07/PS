@@ -1,60 +1,52 @@
 #include <iostream>
-#include <cstring>
-#define INF 1e16
-typedef long long ll;
-int n;
-char c[10];
-ll Min = INF, Max;
-void dfs(ll now, int before, int idx, int state)
+#include <string>
+
+bool search(const std::string &signs, std::string &digits, int used, bool descending)
 {
-    if(idx == n)
+    if(digits.size() == signs.size() + 1)
     {
-        Min = std::min(Min, now);
-        Max = std::max(Max, now);
-        return ;
+        return true;
     }
-    int s, e;
-    if(c[idx] == '<')
+    for(int step = 0; step < 10; step++)
     {
-        s = before + 1, e = 10;
-    }
-    else
-    {
-        s = 0, e = before;
-    }
-    for(int i = s; i < e; i++)
-    {
-        if(state & (1 << i))
+        int digit = descending ? 9 - step : step;
+        if(used & (1 << digit))
         {
             continue;
         }
-        dfs(now * 10 + i, i, idx + 1, state + (1 << i));
+        char ch = '0' + digit;
+        if(!digits.empty())
+        {
+            char sign = signs[digits.size() - 1];
+            if((sign == '<' && digits.back() >= ch) || (sign == '>' && digits.back() <= ch))
+            {
+                continue;
+            }
+        }
+        digits.push_back(ch);
+        if(search(signs, digits, used | (1 << digit), descending))
+        {
+            return true;
+        }
+        digits.pop_back();
     }
+    return false;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::string signs(n, ' ');
+    for(char &sign : signs)
     {
-        std::cin >> c[i];
+        std::cin >> sign;
     }
-    for(int i = 0; i < 10; i++)
-    {
-        dfs(i, i, 0, 1 << i);
-    }
-    std::cout << Max << '\n';
-    int less = 1;
-    for(int i = 0; i < n; i++)
-    {
-        less *= 10;
-    }
-    if(Min < less)
-    {
-        std::cout << '0';
-    }
-    std::cout << Min;
+    std::string maximum, minimum;
+    search(signs, maximum, 0, true);
+    search(signs, minimum, 0, false);
+    std::cout << maximum << '\n' << minimum;
     return 0;
 }
