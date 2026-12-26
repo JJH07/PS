@@ -20,7 +20,7 @@ int main()
         }
         int receiver = towers.empty() ? 0 : towers.top().second;
         towers.push({height, index});
-        std::cout << receiver << '\n';
+        std::cout << receiver << (index == n ? '\n' : ' ');
     }
     return 0;
 }

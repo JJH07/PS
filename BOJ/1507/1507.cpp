@@ -17,41 +17,34 @@ int main()
             std::cin >> dist[i][j];
         }
     }
-    for(int k = 1; k <= n; k++)
+    for(int i = 1; i <= n; i++)
     {
-        for(int i = 1; i <= n; i++)
+        for(int j = i + 1; j <= n; j++)
         {
-            if(i == k || dist[i][k] == 0)
+            bool needed = true;
+            for(int k = 1; k <= n; k++)
             {
-                continue;
-            }
-            for(int j = 1; j <= n; j++)
-            {
-                if(k == j || i == j || dist[k][j] == 0)
+                if(k == i || k == j)
                 {
                     continue;
                 }
-                const int via = dist[i][k] + dist[k][j];
-                if(dist[i][j] > via)
+                int via = dist[i][k] + dist[k][j];
+                if(via < dist[i][j])
                 {
                     std::cout << "-1\n";
                     return 0;
                 }
                 if(via == dist[i][j])
                 {
-                    dist[i][j] = 0;
+                    needed = false;
                 }
-
+            }
+            if(needed)
+            {
+                totalWeight += dist[i][j];
             }
         }
     }
-    for(int i = 1; i <= n; i++)
-    {
-        for(int j = 1; j <= n; j++)
-        {
-            totalWeight += dist[i][j];
-        }
-    }
-    std::cout << totalWeight / 2 << '\n';
+    std::cout << totalWeight << '\n';
     return 0;
 }

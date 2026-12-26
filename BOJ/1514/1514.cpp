@@ -1,61 +1,65 @@
 // Copyright © 2020 진준호. All rights reserved.
 
-#include <iostream>
 #include <algorithm>
+#include <cstdlib>
+#include <iostream>
 #include <string>
-#include <cstring>
 
-int n, dp[100][11][11][11], digits[100], target[100];
-int solve(int pos, int a, int b, int c)
+int turns(int shift)
 {
-    if(pos >= n)
-    {
-        return 0;
-    }
-    int &result = dp[pos][a][b][c];
-    if(result != -1)
-    {
-        return result;
-    }
-    int turns = 1;
-    int d = (pos + 3 < n) ? digits[pos + 3] : 10;
-    if(a == target[pos])
-    {
-        return result = solve(pos + 1, b, c, d);
-    }
-    if(std::min((10 + a - target[pos]) % 10, (10 + target[pos] - a) % 10) > 3)
-    {
-        turns = 2;
-    }
-
-    result = turns + solve(pos + 1, b, c, d);
-    for(int i = 1; i <= 3; i++)
-    {
-        result = std::min(result, 1 + solve(pos, (a + i) % 10, (b + i) % 10, c));
-        result = std::min(result, 1 + solve(pos, (a + i) % 10, (b + i) % 10, (c + i) % 10));
-        result = std::min(result, 1 + solve(pos, (10 + a - i) % 10, (10 + b - i) % 10, c));
-        result = std::min(result, 1 + solve(pos, (10 + a - i) % 10, (10 + b - i) % 10, (10 + c - i) % 10));
-    }
-    return result;
+    int steps = std::abs(shift) % 10;
+    return (std::min(steps, 10 - steps) + 2) / 3;
 }
+
 int main()
 {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    std::memset(dp, -1, sizeof(dp));
 
-    std::string text;
-    std::cin >> n;
-    std::cin >> text;
-    for(int i = 0; i < n; i++)
+    int n;
+    std::string start, target;
+    std::cin >> n >> start >> target;
+
+    const int INF = 2 * n + 1;
+    int dp[101][10][10];
+    for(auto &layer : dp)
     {
-        digits[i] = (int)(text[i] - '0');
+        for(auto &row : layer)
+        {
+            std::fill(row, row + 10, INF);
+        }
     }
-    std::cin >> text;
-    for(int i = 0; i < n; i++)
+    dp[0][0][0] = 0;
+    for(int pos = 0; pos < n; pos++)
     {
-        target[i] = (int)(text[i] - '0');
+        int diff = target[pos] - start[pos];
+        int pairLimit = pos + 1 < n ? 10 : 1;
+        int tripleLimit = pos + 2 < n ? 10 : 1;
+
+        // Only the next two disks can carry shifts from earlier positions.
+        for(int first = 0; first < 10; first++)
+        {
+            for(int second = 0; second < 10; second++)
+            {
+                int cost = dp[pos][first][second];
+                if(cost == INF)
+                {
+                    continue;
+                }
+                for(int two = 0; two < pairLimit; two++)
+                {
+                    for(int three = 0; three < tripleLimit; three++)
+                    {
+                        // The single-disk shift is forced once the longer shifts are chosen.
+                        int one = diff - first - two - three;
+                        int next = (second + two + three) % 10;
+                        int &best = dp[pos + 1][next][three];
+                        best = std::min(best, cost + turns(one) + turns(two) + turns(three));
+                    }
+                }
+            }
+        }
     }
-    std::cout << solve(0, digits[0], digits[1], digits[2]) << '\n';
+    std::cout << dp[n][0][0] << '\n';
     return 0;
 }

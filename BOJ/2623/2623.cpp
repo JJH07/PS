@@ -40,8 +40,14 @@ int main()
     order.reserve(n);
     for(int i = 0; i < m; i++)
     {
-        int count, prev;
-        std::cin >> count >> prev;
+        int count;
+        std::cin >> count;
+        if(count == 0)
+        {
+            continue;
+        }
+        int prev;
+        std::cin >> prev;
         for(int j = 1; j < count; j++)
         {
             int node;

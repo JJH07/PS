@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 
+constexpr int INF = 1'000'000'000;
 int n, m, dp[1000][1000];
 std::vector<int> a, b;
 
@@ -20,7 +21,7 @@ int solve(int ai, int bi)
     {
         return cost;
     }
-    cost = 21470000;
+    cost = INF;
     const int diff = std::abs(a[ai] - b[bi]);
     const int skips = (m - n) - (bi - ai);
     for(int i = 0; i <= skips; i++)
@@ -31,7 +32,6 @@ int solve(int ai, int bi)
 }
 int main()
 {
-
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
@@ -60,7 +60,7 @@ int main()
         std::swap(a, b);
         std::swap(n, m);
     }
-    int answer = 21470000;
+    int answer = INF;
     for(int i = 0; i <= m - n; i++)
     {
         answer = std::min(answer, solve(0, i));
