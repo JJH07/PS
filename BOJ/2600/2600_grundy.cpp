@@ -1,39 +1,42 @@
-#include <bits/stdc++.h>
-#define MAX 501
-int grundy[MAX], check[MAX];
+#include <iostream>
+
+constexpr int MAX = 501;
+int grundy[MAX];
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int b[3], n = 5;
-    std::cin >> b[0] >> b[1] >> b[2];
-    for(int i = 1; i < MAX; i++)
+    int moves[3];
+    for(int &move : moves)
     {
-        std::memset(check, 0, sizeof(check));
-        for(int bi = 0; bi < 3; bi++)
+        std::cin >> move;
+    }
+    for(int count = 1; count < MAX; count++)
+    {
+        bool seen[4] = {};
+        for(int move : moves)
         {
-            if(i - b[bi] >= 0)
+            if(count >= move)
             {
-                check[grundy[i - b[bi]]] = true;
+                seen[grundy[count - move]] = true;
             }
         }
-        int g = 0;
-        for(int g_i = 0; g_i < MAX; g_i++)
+        for(int value = 0; value < 4; value++)
         {
-            if(!check[g_i])
+            if(!seen[value])
             {
-                g = g_i;
+                grundy[count] = value;
                 break;
             }
         }
-        grundy[i] = g;
     }
-    while(n--)
+    for(int i = 0; i < 5; i++)
     {
-        int k1, k2;
-        std::cin >> k1 >> k2;
-        std::cout << (grundy[k1] ^ grundy[k2] ? "A\n" : "B\n");
+        int first, second;
+        std::cin >> first >> second;
+        std::cout << ((grundy[first] ^ grundy[second]) ? "A\n" : "B\n");
     }
     return 0;
 }

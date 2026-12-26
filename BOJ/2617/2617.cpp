@@ -1,49 +1,55 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
-#include <cstring>
-#define MAX 100
-int n, m;
+
+constexpr int MAX = 100;
 bool visited[MAX];
-std::vector<int> link[MAX][2];
-int dfs(int now, int offset)
+std::vector<int> adj[MAX][2];
+
+int countReachable(int node, int direction)
 {
-    visited[now] = true;
-    int ret = 0;
-    for(int next : link[now][offset])
+    visited[node] = true;
+    int count = 0;
+    for(int next : adj[node][direction])
     {
         if(!visited[next])
         {
-            ret += 1 + dfs(next, offset);
+            count += 1 + countReachable(next, direction);
         }
     }
-    return ret;
+    return count;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
     for(int i = 0; i < m; i++)
     {
-        int a, b;
-        std::cin >> a >> b;
-        link[a][0].push_back(b);
-        link[b][1].push_back(a);
+        int heavier, lighter;
+        std::cin >> heavier >> lighter;
+        adj[heavier][0].push_back(lighter);
+        adj[lighter][1].push_back(heavier);
     }
 
-    int ans = 0, mid = (n + 1) / 2;
-    for(int i = 1; i <= n; i++)
+    int count = 0;
+    const int mid = (n + 1) / 2;
+    for(int node = 1; node <= n; node++)
     {
-        std::memset(visited, 0, sizeof(visited));
-        int a = dfs(i, 0);
-        std::memset(visited, 0, sizeof(visited));
-        int b = dfs(i, 1);
-        if(a >= mid || b >= mid)
+        std::fill(visited, visited + MAX, false);
+        if(countReachable(node, 0) >= mid)
         {
-            ans++;
+            count++;
+            continue;
+        }
+        std::fill(visited, visited + MAX, false);
+        if(countReachable(node, 1) >= mid)
+        {
+            count++;
         }
     }
-    std::cout << ans << '\n';
+    std::cout << count << '\n';
     return 0;
 }

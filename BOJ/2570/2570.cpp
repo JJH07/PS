@@ -1,128 +1,114 @@
-#include <iostream>
 #include <algorithm>
-#include <cstring>
+#include <iostream>
 #include <vector>
-#define MAX 101
 
-int n, m, X[MAX][MAX], Y[MAX][MAX], d[MAX * 10];
-bool blocked[MAX][MAX], check[MAX * 10];
-std::vector<int> adj[MAX * 10];
-bool dfs(int x)
+constexpr int MAX = 101;
+int n, leftId[MAX][MAX], rightId[MAX][MAX];
+bool blocked[MAX][MAX];
+std::vector<std::vector<int>> adj;
+std::vector<int> match, visited;
+
+bool augment(int node, int visitId)
 {
-    if(check[x])
+    if(visited[node] == visitId)
     {
         return false;
     }
-    check[x] = true;
-    for(auto y : adj[x])
+    visited[node] = visitId;
+    for(int next : adj[node])
     {
-        if(d[y] == 0 || dfs(d[y]))
+        if(match[next] == 0 || augment(match[next], visitId))
         {
-            d[y] = x;
+            match[next] = node;
             return true;
         }
     }
     return false;
 }
-int get_X()
+int labelLeft()
 {
-    int cnt = 1;
+    int count = 0;
     for(int sum = 2; sum <= n * 2; sum++)
     {
-        bool FOUND = false;
-        for(int j = 1; j <= n; j++)
+        bool active = false;
+        for(int col = std::max(1, sum - n); col <= std::min(n, sum - 1); col++)
         {
-            int i = sum - j;
-            if(i < 1 || i > n || j < 1 || j > n)
+            int row = sum - col;
+            if(blocked[row][col])
             {
+                active = false;
                 continue;
             }
-            if(blocked[i][j])
+            if(!active)
             {
-                if(FOUND)
-                {
-                    cnt++;
-                    FOUND = false;
-                }
-                continue;
+                count++;
+                active = true;
             }
-            X[i][j] = cnt;
-            FOUND = true;
-        }
-        if(FOUND)
-        {
-            cnt++;
+            leftId[row][col] = count;
         }
     }
-    return cnt;
+    return count;
 }
-int get_Y()
+int labelRight()
 {
-    int cnt = 1;
-    for(int sum = 1; sum < n * 2; sum++)
+    int count = 0;
+    for(int diag = 1; diag < n * 2; diag++)
     {
-        bool FOUND = false;
-        for(int i = 1; i <= n; i++)
+        bool active = false;
+        for(int row = std::max(1, n + 1 - diag); row <= std::min(n, 2 * n - diag); row++)
         {
-            int j = sum + i - n;
-            if(i < 1 || i > n || j < 1 || j > n)
+            int col = diag + row - n;
+            if(blocked[row][col])
             {
+                active = false;
                 continue;
             }
-            if(blocked[i][j])
+            if(!active)
             {
-                if(FOUND)
-                {
-                    cnt++;
-                    FOUND = false;
-                }
-                continue;
+                count++;
+                active = true;
             }
-            Y[i][j] = cnt;
-            FOUND = true;
-        }
-        if(FOUND)
-        {
-            cnt++;
+            rightId[row][col] = count;
         }
     }
-    return cnt;
+    return count;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int m;
     std::cin >> n >> m;
     for(int i = 0; i < m; i++)
     {
-        int a, b;
-        std::cin >> a >> b;
-        blocked[a][b] = 1;
+        int row, col;
+        std::cin >> row >> col;
+        blocked[row][col] = true;
     }
-    
-    int L_MAX = get_X();
-    int R_MAX = get_Y();
-
-    for(int i = 1; i <= n; i++)
+    int leftCount = labelLeft();
+    int rightCount = labelRight();
+    adj.resize(leftCount + 1);
+    visited.resize(leftCount + 1);
+    match.resize(rightCount + 1);
+    for(int row = 1; row <= n; row++)
     {
-        for(int j = 1; j <= n; j++)
+        for(int col = 1; col <= n; col++)
         {
-            if(!blocked[i][j])
+            if(!blocked[row][col])
             {
-                adj[X[i][j]].push_back(Y[i][j]);
+                adj[leftId[row][col]].push_back(rightId[row][col]);
             }
         }
     }
-    int ans = 0;
-    for(int i = 1; i < L_MAX; i++)
+    int count = 0;
+    for(int node = 1; node <= leftCount; node++)
     {
-        std::memset(check, 0, sizeof(check));
-        if(dfs(i))
+        if(augment(node, node))
         {
-            ans++;
+            count++;
         }
     }
-    std::cout << ans << '\n';
+    std::cout << count << '\n';
     return 0;
 }

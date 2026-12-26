@@ -1,47 +1,51 @@
-#include <bits/stdc++.h>
-int prime[10001];
-void init_prime()
+#include <algorithm>
+#include <iostream>
+
+constexpr int MAX = 10000;
+bool prime[MAX + 1];
+
+void buildPrimes()
 {
-    std::fill(&prime[2], &prime[10000], 1);
-    for(int i = 2; i <= sqrt(10001) + 1; i++)
+    std::fill(prime + 2, prime + MAX + 1, true);
+    for(int value = 2; value * value <= MAX; value++)
     {
-        if(!prime[i])
+        if(!prime[value])
         {
             continue;
         }
-        for(int j = i + i; j <= 10000; j += i)
+        for(int multiple = value * value; multiple <= MAX; multiple += value)
         {
-            prime[j] = 0;
+            prime[multiple] = false;
         }
     }
 }
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
 
-    int M, N, SUM = 0, MIN = 10001;
-
-    init_prime();
-    std::cin >> M >> N;
-    for(int i = M; i <= N; i++)
+    int lower, upper;
+    std::cin >> lower >> upper;
+    buildPrimes();
+    int sum = 0, minPrime = -1;
+    for(int value = lower; value <= upper; value++)
     {
-        if(MIN == 10001 && prime[i])
+        if(prime[value])
         {
-            MIN = i; 
-        }
-        if(prime[i])
-        {
-            SUM += i;
+            sum += value;
+            if(minPrime == -1)
+            {
+                minPrime = value;
+            }
         }
     }
-    if(MIN == 10001)
+    if(minPrime == -1)
     {
         std::cout << "-1\n";
     }
     else
     {
-        std::cout << SUM << '\n' << MIN << '\n';
+        std::cout << sum << '\n' << minPrime << '\n';
     }
     return 0;
 }

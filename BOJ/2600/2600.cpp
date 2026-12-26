@@ -1,39 +1,55 @@
-#include <bits/stdc++.h>
-#define MAX 501
-int b[3], dp[MAX][MAX];
-int solve(int k1, int k2)
+#include <algorithm>
+#include <iostream>
+
+constexpr int MAX = 501;
+int moves[3], memo[MAX][MAX];
+
+bool canWin(int first, int second)
 {
-    int &ret = dp[k1][k2];
-    if(ret != -1)
+    if(first > second)
     {
-        return ret;
+        std::swap(first, second);
     }
-    ret = 0;
-    for(int i = 0; i < 3; i++)
+    int &result = memo[first][second];
+    if(result != -1)
     {
-        if(k1 >= b[i] && !solve(k1 - b[i], k2))
+        return result;
+    }
+    result = 0;
+    for(int move : moves)
+    {
+        if(first >= move && !canWin(first - move, second))
         {
-            return ret = 1;
+            result = 1;
+            return true;
         }
-        if(k2 >= b[i] && !solve(k1, k2 - b[i]))
+        if(second >= move && !canWin(first, second - move))
         {
-            return ret = 1;
+            result = 1;
+            return true;
         }
     }
-    return ret;
+    return false;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(dp, -1, sizeof(dp));
-    dp[0][0] = 0;
-    std::cin >> b[0] >> b[1] >> b[2];
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    for(auto &row : memo)
+    {
+        std::fill(row, row + MAX, -1);
+    }
+    memo[0][0] = 0;
+    for(int &move : moves)
+    {
+        std::cin >> move;
+    }
     for(int i = 0; i < 5; i++)
     {
-        int k1, k2;
-        std::cin >> k1 >> k2;
-        std::cout << (solve(k1, k2) ? "A\n" : "B\n");
+        int first, second;
+        std::cin >> first >> second;
+        std::cout << (canWin(first, second) ? "A\n" : "B\n");
     }
     return 0;
 }

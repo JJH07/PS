@@ -1,70 +1,66 @@
 #include <iostream>
-#include <vector>
 #include <queue>
-#include <cstring>
-#define MAX 1001
-int n, m, degree[MAX];
-std::vector<int> link[MAX], ans;
-std::queue<int> q;
-bool topological()
+#include <vector>
+
+bool topoSort(const std::vector<std::vector<int>> &adj, std::vector<int> &indegree, std::vector<int> &order)
 {
-    for(int i = 0; i < n; i++)
+    const int n = static_cast<int>(adj.size()) - 1;
+    std::queue<int> q;
+    for(int node = 1; node <= n; node++)
     {
-        if(q.empty())
+        if(indegree[node] == 0)
         {
-            return false;
+            q.push(node);
         }
-        int now = q.front();
+    }
+    while(!q.empty())
+    {
+        int node = q.front();
         q.pop();
-        ans.push_back(now);
-        for(int next : link[now])
+        order.push_back(node);
+        for(int next : adj[node])
         {
-            degree[next]--;
-            if(degree[next] == 0)
+            if(--indegree[next] == 0)
             {
                 q.push(next);
             }
         }
     }
-    return true;
+    return static_cast<int>(order.size()) == n;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n, m;
     std::cin >> n >> m;
+    std::vector<std::vector<int>> adj(n + 1);
+    std::vector<int> indegree(n + 1), order;
+    order.reserve(n);
     for(int i = 0; i < m; i++)
     {
-        int c, pre;
-        std::cin >> c >> pre;
-        for(int j = 0; j < c - 1; j++)
+        int count, prev;
+        std::cin >> count >> prev;
+        for(int j = 1; j < count; j++)
         {
-            int now;
-            std::cin >> now;
-            link[pre].push_back(now);
-            degree[now]++;
-            pre = now;
+            int node;
+            std::cin >> node;
+            adj[prev].push_back(node);
+            indegree[node]++;
+            prev = node;
         }
     }
-    for(int i = 1; i <= n; i++)
+    if(topoSort(adj, indegree, order))
     {
-        if(degree[i] == 0)
+        for(int node : order)
         {
-            q.push(i);
-        }
-    }
-    if(topological())
-    {
-        for(auto x : ans)
-        {
-            std::cout << x << '\n';
+            std::cout << node << '\n';
         }
     }
     else
     {
         std::cout << "0\n";
     }
-    
     return 0;
 }

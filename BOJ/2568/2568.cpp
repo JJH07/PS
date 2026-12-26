@@ -1,55 +1,55 @@
-#include <iostream>
-#include <vector>
 #include <algorithm>
-#define MAX 100001
-typedef std::pair<int, int> pii;
-int n, step[MAX];
-bool check[MAX];
-std::vector<pii> line;
-std::vector<int> ans;
+#include <iostream>
+#include <utility>
+#include <vector>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-	std::cin >> n;
-	for(int i = 0; i < n; i++)
-	{
-		int a, b;
-		std::cin >> a >> b;
-		line.push_back({a, b});
-	}
-	std::sort(line.begin(), line.end());
-	for(int i = 0; i < n; i++)
-	{
-		if(ans.empty() || ans.back() < line[i].second)
-		{
-			ans.push_back(line[i].second);
-			step[i] = ans.size() - 1;
-		}
-		else
-		{
-			auto idx = std::lower_bound(ans.begin(), ans.end(), line[i].second);
-			*idx = line[i].second;
-			step[i] = idx - ans.begin();
-		}
-	}
-	int cnt = (int)ans.size() - 1;
-	std::cout << n - ans.size() << '\n';
-	for(int i = n - 1; i >= 0; i--)
-	{
-		if(step[i] == cnt)
-		{
-			check[i] = true;
-			cnt--;
-		}
-	}
-	for(int i = 0; i < n; i++)
-	{
-		if(!check[i])
-		{
-			std::cout << line[i].first << '\n';
-		}
-	}
-	return 0;
+    int n;
+    std::cin >> n;
+    std::vector<std::pair<int, int>> wires(n);
+    std::vector<int> level(n), tails;
+    std::vector<char> keep(n, false);
+    tails.reserve(n);
+    for(auto &[first, second] : wires)
+    {
+        std::cin >> first >> second;
+    }
+    std::sort(wires.begin(), wires.end());
+    for(int i = 0; i < n; i++)
+    {
+        int value = wires[i].second;
+        if(tails.empty() || tails.back() < value)
+        {
+            tails.push_back(value);
+            level[i] = static_cast<int>(tails.size()) - 1;
+        }
+        else
+        {
+            auto it = std::lower_bound(tails.begin(), tails.end(), value);
+            *it = value;
+            level[i] = static_cast<int>(it - tails.begin());
+        }
+    }
+    int target = static_cast<int>(tails.size()) - 1;
+    std::cout << n - tails.size() << '\n';
+    for(int i = n - 1; i >= 0 && target >= 0; i--)
+    {
+        if(level[i] == target)
+        {
+            keep[i] = true;
+            target--;
+        }
+    }
+    for(int i = 0; i < n; i++)
+    {
+        if(!keep[i])
+        {
+            std::cout << wires[i].first << '\n';
+        }
+    }
+    return 0;
 }

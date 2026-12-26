@@ -1,25 +1,26 @@
-#include <bits/stdc++.h>
+#include <climits>
+#include <iostream>
 
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
 
-    int ans = INT_MIN, x, y;
-    for(int i = 1; i <= 9; i++)
+    int maxValue = INT_MIN, maxRow = 1, maxCol = 1;
+    for(int row = 1; row <= 9; row++)
     {
-        for(int j = 1; j <= 9; j++)
+        for(int col = 1; col <= 9; col++)
         {
-            int t;
-            std::cin >> t;
-            if(t > ans)
+            int value;
+            std::cin >> value;
+            if(value > maxValue)
             {
-                ans = t;
-                x = i;
-                y = j;
+                maxValue = value;
+                maxRow = row;
+                maxCol = col;
             }
         }
-    }    
-    std::cout << ans << '\n' << x << ' ' << y;
+    }
+    std::cout << maxValue << '\n' << maxRow << ' ' << maxCol;
     return 0;
 }
