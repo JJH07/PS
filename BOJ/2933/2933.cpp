@@ -1,161 +1,102 @@
+#include <algorithm>
 #include <iostream>
 #include <queue>
 #include <string>
-#include <algorithm>
-#include <cstring>
+#include <utility>
+#include <vector>
 
-int r, c, map[101][101];
-int dx[4] = {0, 1, 0, -1}, dy[4] = {1, 0, -1, 0};
+using Cell = std::pair<int, int>;
+constexpr int MAX = 100;
+constexpr int dr[] = {-1, 0, 1, 0};
+constexpr int dc[] = {0, 1, 0, -1};
 
-int make_cluster_map()
+int rows, cols;
+std::string cave[MAX];
+
+void settle()
 {
-    int visited[r + 1][c];
-    int count = 0;
-    std::queue<std::pair<int, int>> q;
-
-    std::memset(visited, 0, sizeof(visited));
-
-    for(int i = 1; i <= r; i++)
+    bool grounded[MAX][MAX] = {};
+    std::queue<Cell> q;
+    for(int col = 0; col < cols; col++)
     {
-        for(int j = 0; j < c; j++)
+        if(cave[rows - 1][col] == 'x')
         {
-            if(visited[i][j])
+            grounded[rows - 1][col] = true;
+            q.emplace(rows - 1, col);
+        }
+    }
+    while(!q.empty())
+    {
+        auto [row, col] = q.front();
+        q.pop();
+        for(int d = 0; d < 4; d++)
+        {
+            int r = row + dr[d], c = col + dc[d];
+            if(r < 0 || r >= rows || c < 0 || c >= cols)
             {
                 continue;
             }
-            if(map[i][j] > 0)
+            if(cave[r][c] == 'x' && !grounded[r][c])
             {
-                count++;
-                visited[i][j] = 1;
-                q.push({i, j});
-                while(!q.empty())
-                {
-                    std::pair<int, int> front = q.front();
-                    map[front.first][front.second] = count;
-                    q.pop();
-                    for(int di = 0; di < 4; di++)
-                    {
-                        int nx = front.first + dx[di];
-                        int ny = front.second + dy[di];
-                        if(nx < 1 || ny < 0 || nx > r || ny >= c || map[nx][ny] == 0 || visited[nx][ny])
-                        {
-                            continue;
-                        }
-                        visited[nx][ny] = 1;
-                        q.push({nx, ny});
-                    }
-                }
+                grounded[r][c] = true;
+                q.emplace(r, c);
             }
         }
     }
-    return count;
-}
-void order(int count)
-{
-    int table[count + 1];
-    std::fill(table, table + count + 1, 101);
 
-    for(int c_i = 0; c_i < c; c_i++)
+    // All floating cells belong to one cluster and fall the same distance.
+    std::vector<Cell> floating;
+    int drop = rows;
+    for(int col = 0; col < cols; col++)
     {
-        std::vector<int> pos(count + 1, 0);
-        for(int r_i = r; r_i >= 1; r_i--)
+        int obstacle = rows;
+        for(int row = rows - 1; row >= 0; row--)
         {
-            if(map[r_i][c_i] > 0 && pos[map[r_i][c_i]] == 0)
+            if(grounded[row][col])
             {
-                pos[map[r_i][c_i]] = r_i;
+                obstacle = row;
             }
-        }
-
-        for(int idx = 1; idx <= count; idx++)
-        {
-            if(pos[idx] > 0)
+            else if(cave[row][col] == 'x')
             {
-                int height = 0;
-                for(int r_i = pos[idx] + 1; r_i <= r; r_i++)
-                {
-                    if(map[r_i][c_i] == 0)
-                    {
-                        height++;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-                table[idx] = std::min(table[idx], height);
+                drop = std::min(drop, obstacle - row - 1);
+                floating.emplace_back(row, col);
+                cave[row][col] = '.';
             }
         }
     }
-    for(int c_i = 0; c_i < c; c_i++)
+    for(auto [row, col] : floating)
     {
-        for(int r_i = r; r_i >= 1; r_i--)
-        {
-            if(map[r_i][c_i] > 0 && table[map[r_i][c_i]] > 0)
-            {
-                map[r_i + table[map[r_i][c_i]]][c_i] = map[r_i][c_i];
-                map[r_i][c_i] = 0; 
-            }
-        }
+        cave[row + drop][col] = 'x';
     }
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::cin >> r >> c;
-    
-    for(int i = 1; i <= r; i++)
+    std::cin >> rows >> cols;
+    for(int row = 0; row < rows; row++)
     {
-        std::string tmp;
-        std::cin >> tmp;
-        for(int j = 0; j < c; j++)
+        std::cin >> cave[row];
+    }
+    int throws;
+    std::cin >> throws;
+    for(int turn = 0; turn < throws; turn++)
+    {
+        int height;
+        std::cin >> height;
+        auto &line = cave[rows - height];
+        auto col = turn % 2 == 0 ? line.find('x') : line.rfind('x');
+        if(col != std::string::npos)
         {
-            if(tmp[j] == 'x')
-            {
-                map[i][j] = 1;
-            }
+            line[col] = '.';
+            settle();
         }
     }
-    int n;
-    std::cin >> n;
-    for(int i = 0; i < n; i++)
+    for(int row = 0; row < rows; row++)
     {
-        int h;
-        std::cin >> h;
-        h = r - h + 1;
-        if(i % 2)
-        {
-            for(int i = c - 1; i >= 0; i--)
-            {
-                if(map[h][i] > 0)
-                {
-                    map[h][i] = 0;
-                    break;
-                }
-            }
-        }
-        else
-        {
-            for(int i = 0; i < c; i++)
-            {
-                if(map[h][i] > 0)
-                {
-                    map[h][i] = 0;
-                    break;
-                }
-            }
-        }
-        int cluster_count = make_cluster_map();
-        order(cluster_count);
-    }
-    for(int i = 1; i <= r; i++)
-    {
-        for(int j = 0; j < c; j++)
-        {
-            std::cout << ((map[i][j] > 0) ? 'x' : '.');
-        }
-        std::cout << '\n';
+        std::cout << cave[row] << '\n';
     }
     return 0;
 }

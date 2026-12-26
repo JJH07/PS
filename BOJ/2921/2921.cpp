@@ -1,26 +1,15 @@
-//
-//  main.cpp
-//  2921
-//
-//  Created by 진준호 on 2020/01/07.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
 #include <iostream>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int N, sum = 0;
-    std::cin >> N;
-    
-    for(int i = 1; i <= N; i++)
-    {
-        sum += i * (i + 1) + (i * (i + 1)) / 2;
-    }
-    std::cout << sum << '\n';
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    long long n;
+    std::cin >> n;
+    // Each value from 0 to n appears n + 2 times, counting doubles twice.
+    std::cout << n * (n + 1) * (n + 2) / 2 << '\n';
     return 0;
 }

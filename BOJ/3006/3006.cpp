@@ -1,71 +1,60 @@
 #include <iostream>
-#define MAX 100001
-int pos[MAX], tree[MAX * 4];
-int init(int node, int start, int end)
+#include <vector>
+
+std::vector<int> tree;
+
+void build(int node, int left, int right)
 {
-    if(start == end)
+    tree[node] = right - left + 1;
+    if(left == right)
     {
-        return tree[node] = 1;
+        return;
     }
-    return tree[node] = init(node * 2, start, (start + end) / 2) + init(node * 2 + 1, (start + end) / 2 + 1, end);
+    int mid = (left + right) / 2;
+    build(node * 2, left, mid);
+    build(node * 2 + 1, mid + 1, right);
 }
-int sum(int node, int start, int end, int left, int right)
+
+// Remove this position and count the remaining elements to its left.
+int removeAndCount(int node, int left, int right, int index)
 {
-    if(left > right)
-    {
-        return 0;
-    }
-    if(end < left || right < start)
-    {
-        return 0;
-    }
-    if(left <= start && end <= right)
-    {
-        return tree[node];
-    }
-    return sum(node * 2, start, (start + end) / 2, left, right) + sum(node * 2 + 1, (start + end) / 2 + 1, end, left, right);
-}
-void update(int node, int start, int end, int idx)
-{
-    if(end < idx || idx < start)
-    {
-        return ;
-    }
     tree[node]--;
-    if(start != end)
+    if(left == right)
     {
-        update(node * 2, start, (start + end) / 2, idx);
-        update(node * 2 + 1, (start + end) / 2 + 1, end, idx);
+        return 0;
     }
+    int mid = (left + right) / 2;
+    if(index <= mid)
+    {
+        return removeAndCount(node * 2, left, mid, index);
+    }
+    return tree[node * 2] + removeAndCount(node * 2 + 1, mid + 1, right, index);
 }
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n;
     std::cin >> n;
+    std::vector<int> pos(n + 1);
     for(int i = 1; i <= n; i++)
     {
-        int number;
-        std::cin >> number;
-        pos[number] = i;
+        int value;
+        std::cin >> value;
+        pos[value] = i;
     }
-    init(1, 1, n);
-    int l = 1, r = n, step = 1;
-    while(l <= r)
+    tree.resize(4 * n);
+    build(1, 1, n);
+    int low = 1, high = n;
+    for(int step = 1; step <= n; step++)
     {
-        int now = (step % 2) ? pos[l++] : pos[r--];
-        if(step % 2)
-        {
-            std::cout << sum(1, 1, n, 1, now - 1) << '\n';
-        }
-        else
-        {
-            std::cout << sum(1, 1, n, now + 1, n) << '\n';
-        }
-        update(1, 1, n, now);
-        step++;
+        bool takeMin = step % 2 == 1;
+        int value = takeMin ? low++ : high--;
+        int before = removeAndCount(1, 1, n, pos[value]);
+        int moves = takeMin ? before : n - step - before;
+        std::cout << moves << '\n';
     }
     return 0;
 }

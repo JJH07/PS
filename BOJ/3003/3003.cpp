@@ -1,16 +1,16 @@
-#include <bits/stdc++.h>
+#include <iostream>
 
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
 
-    int norm[6] = {1, 1, 2, 2, 2, 8};
-    for(int i = 0; i < 6; i++)
+    constexpr int pieces[] = {1, 1, 2, 2, 2, 8};
+    for(int expected : pieces)
     {
-        int t; 
-        std::cin >> t;
-        std::cout << norm[i] - t << ' ';
+        int count;
+        std::cin >> count;
+        std::cout << expected - count << ' ';
     }
     return 0;
 }

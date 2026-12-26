@@ -1,25 +1,15 @@
-//
-//  main.cpp
-//  2965
-//
-//  Created by 진준호 on 2019/12/30.
-//  Copyright © 2019 진준호. All rights reserved.
-//
+// Copyright © 2019 진준호. All rights reserved.
 
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int x[3], ans;
-    
-    std::cin >> x[0] >> x[1] >> x[2];
-    std::sort(x, x + 3);
-    ans = std::max(x[1] - x[0], x[2] - x[1]);
-    std::cout << ans - 1 << '\n';
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int left, mid, right;
+    std::cin >> left >> mid >> right;
+    std::cout << std::max(mid - left, right - mid) - 1 << '\n';
     return 0;
 }
