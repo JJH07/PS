@@ -1,67 +1,61 @@
+#include <algorithm>
+#include <cmath>
+#include <iomanip>
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#define MAX 31
-typedef long long ll;
-struct node
+
+struct Event
 {
-    int x, y1, y2, end;
-    bool operator<(const node &rhs)const{
-        if(x == rhs.x)
-        {
-            return end < rhs.end;
-        }
-        return x < rhs.x;
-    }
+    int x, y1, y2, delta;
 };
-std::vector<node> list;
-int line[20001];
+
+int readTenths()
+{
+    double value;
+    std::cin >> value;
+    return static_cast<int>(std::lround(value * 10));
+}
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n;
     std::cin >> n;
+    std::vector<Event> events;
+    events.reserve(2 * n);
     for(int i = 0; i < n; i++)
     {
-        double x, y, w, h;
-        std::cin >> x >> y >> w >> h;
-        int int_x = x * 10;
-        int int_y = y * 10;
-        int int_w = w * 10;
-        int int_h = h * 10;
-        list.push_back({int_x, int_y, int_y + int_h, 1});
-        list.push_back({int_x + int_w, int_y, int_y + int_h, -1});
+        int x = readTenths(), y = readTenths();
+        int width = readTenths(), height = readTenths();
+        events.push_back({x, y, y + height, 1});
+        events.push_back({x + width, y, y + height, -1});
     }
-    std::sort(list.begin(), list.end());
-    ll ans = 0, W = 0;
-    for(auto x : list)
+    std::sort(events.begin(), events.end(), [](const Event &a, const Event &b)
     {
-        int H = 0;
-        for(int i = 0; i <= 20000; i++)
+        return a.x < b.x;
+    });
+
+    constexpr int MAX_Y = 20000;
+    int cover[MAX_Y] = {};
+    int prevX = 0, covered = 0;
+    long long area = 0;
+    for(const auto &event : events)
+    {
+        area += 1LL * covered * (event.x - prevX);
+        for(int y = event.y1; y < event.y2; y++)
         {
-            if(line[i] > 0)
-            {
-                ++H;
-            }
+            covered -= (cover[y] > 0);
+            cover[y] += event.delta;
+            covered += (cover[y] > 0);
         }
-        ans += H * (x.x - W);
-        for(int i = x.y1 + 1; i <= x.y2; i++)
-        {
-            line[i] += x.end;
-        }
-        W = x.x;
+        prevX = event.x;
     }
-    if(ans % 100 > 0)
+    std::cout << area / 100;
+    if(area % 100 != 0)
     {
-        std::cout << std::fixed;
-        std::cout.precision(2);
-        std::cout << ans / 100.0 << '\n';
+        std::cout << '.' << std::setfill('0') << std::setw(2) << area % 100;
     }
-    else
-    {
-        std::cout << (int)ans / 100 << '\n';
-    }
+    std::cout << '\n';
     return 0;
 }

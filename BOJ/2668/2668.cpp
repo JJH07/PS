@@ -1,69 +1,50 @@
-//
-//  main.cpp
-//  2668
-//
-//  Created by 진준호 on 2019/12/25.
-//  Copyright © 2019 진준호. All rights reserved.
-//
+// Copyright © 2019 진준호. All rights reserved.
 
 #include <iostream>
-#include <stack>
-#include <algorithm>
+#include <vector>
 
-int n, list[101];
-bool visited[101];
-int dfs(int start)
+int main()
 {
-    std::stack<int> stk;
-    stk.push(start);
-    visited[start] = true;
-    while(1)
-    {
-        int top = stk.top();
-        if(visited[list[top]])
-        {
-            break;
-        }
-        stk.push(list[top]);
-        visited[list[top]] = true;
-    }
-    if(start != list[stk.top()])
-    {
-        while(!stk.empty())
-        {
-            int top = stk.top();
-            visited[top] = false;
-            stk.pop();
-        }
-    }
-    return (int)stk.size();
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int cnt = 0;
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
     std::cin >> n;
-    
+    std::vector<int> next(n + 1), seen(n + 1);
+    std::vector<char> inCycle(n + 1, false);
     for(int i = 1; i <= n; i++)
     {
-        std::cin >> list[i];
+        std::cin >> next[i];
     }
-    
-    for(int i = 1; i <= n; i++)
+
+    int count = 0;
+    for(int start = 1; start <= n; start++)
     {
-        if(visited[i] == false)
+        if(seen[start])
         {
-            cnt += dfs(i);
+            continue;
+        }
+        int node = start;
+        while(!seen[node])
+        {
+            seen[node] = start;
+            node = next[node];
+        }
+        if(seen[node] == start)
+        {
+            int first = node;
+            do
+            {
+                inCycle[node] = true;
+                count++;
+                node = next[node];
+            } while(node != first);
         }
     }
-    std::cout << cnt << '\n';
+    std::cout << count << '\n';
     for(int i = 1; i <= n; i++)
     {
-        if(visited[i])
+        if(inCycle[i])
         {
             std::cout << i << '\n';
         }

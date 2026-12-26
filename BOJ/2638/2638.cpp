@@ -1,79 +1,67 @@
 #include <iostream>
 #include <queue>
-#include <cstring>
-#define MAX 102
-typedef std::pair<int, int> POS;
-int n, m, map[MAX][MAX], contact[MAX][MAX];
+#include <utility>
+
+using Cell = std::pair<int, int>;
+constexpr int MAX = 101;
+constexpr int dr[] = {1, 0, -1, 0};
+constexpr int dc[] = {0, 1, 0, -1};
+int rows, cols, grid[MAX][MAX], contact[MAX][MAX];
 bool visited[MAX][MAX];
-int dx[4] = {0, -1, 0, 1}, dy[4] = {1, 0, -1, 0};
-void bfs(std::queue<POS> &air, std::queue<POS> &cheese)
+
+void spreadAir(std::queue<Cell> &air, std::queue<Cell> &melting)
 {
     while(!air.empty())
     {
-        auto [x, y] = air.front();
+        auto [row, col] = air.front();
         air.pop();
-        for(int i = 0; i < 4; i++)
+        for(int d = 0; d < 4; d++)
         {
-            int nx = dx[i] + x;
-            int ny = dy[i] + y;
-            if(nx < 0 || ny < 0 || nx > n || ny > m || visited[nx][ny])
+            int r = row + dr[d], c = col + dc[d];
+            if(r < 0 || r > rows || c < 0 || c > cols || visited[r][c])
             {
                 continue;
             }
-            if(!map[nx][ny])
+            if(grid[r][c] == 0)
             {
-                visited[nx][ny] = true;
-                air.push({nx, ny});
+                visited[r][c] = true;
+                air.emplace(r, c);
             }
-            else
+            else if(++contact[r][c] == 2)
             {
-                contact[nx][ny]++;
-                if(contact[nx][ny] >= 2)
-                {
-                    visited[nx][ny] = true;
-                    cheese.push({nx, ny});
-                }
+                visited[r][c] = true;
+                melting.emplace(r, c);
             }
         }
     }
-}
-int simulate()
-{
-    int Time = 0;
-    std::queue<POS> air, cheese;
-    
-    air.push({0, 0});
-    visited[0][0] = true;
-    while(!air.empty())
-    {
-        bfs(air, cheese);
-        if(cheese.empty())
-        {
-            break;
-        }
-        while(!cheese.empty())
-        {
-            auto front = cheese.front();
-            cheese.pop();
-            air.push(front);
-        }
-        Time++;
-    }
-    return Time;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::cin >> n >> m;
-    for(int i = 1; i <= n; i++)
+    std::cin >> rows >> cols;
+    for(int row = 1; row <= rows; row++)
     {
-        for(int j = 1; j <= m; j++)
+        for(int col = 1; col <= cols; col++)
         {
-            std::cin >> map[i][j];
+            std::cin >> grid[row][col];
         }
     }
-    std::cout << simulate() << '\n';
+    std::queue<Cell> air, melting;
+    air.emplace(0, 0);
+    visited[0][0] = true;
+    int hours = 0;
+    while(true)
+    {
+        spreadAir(air, melting);
+        if(melting.empty())
+        {
+            break;
+        }
+        air.swap(melting);
+        hours++;
+    }
+    std::cout << hours << '\n';
     return 0;
 }

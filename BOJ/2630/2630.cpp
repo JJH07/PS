@@ -1,54 +1,50 @@
 #include <iostream>
-#define MAX 128
-typedef std::pair<int, int> pii;
-int n, map[MAX][MAX];
-void PLUS(pii &a, pii b)
+
+constexpr int MAX = 128;
+int paper[MAX][MAX], white, blue;
+
+void countPapers(int row, int col, int size)
 {
-    a.first += b.first;
-    a.second += b.second;
-}
-pii dfs(int x, int y, int sz)
-{
-    pii ret = {0, 0};
-    int sum = 0;
-    for(int i = x; i < x + sz; i++)
+    int color = paper[row][col];
+    for(int r = row; r < row + size; r++)
     {
-        for(int j = y; j < y + sz; j++)
+        for(int c = col; c < col + size; c++)
         {
-            sum += map[i][j];
+            if(paper[r][c] != color)
+            {
+                int half = size / 2;
+                countPapers(row, col, half);
+                countPapers(row, col + half, half);
+                countPapers(row + half, col, half);
+                countPapers(row + half, col + half, half);
+                return;
+            }
         }
     }
-    if(sum == sz * sz)
+    if(color == 0)
     {
-        return {0, 1};
+        white++;
     }
-    if(sum == 0)
+    else
     {
-        return {1, 0};
+        blue++;
     }
-    for(int i = 0; i < sz; i += sz / 2)
-    {
-        for(int j = 0; j < sz; j += sz / 2)
-        {
-            PLUS(ret, dfs(x + i, y + j, sz / 2));
-        }
-    }
-    return ret;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    for(int row = 0; row < n; row++)
     {
-        for(int j = 0; j < n; j++)
+        for(int col = 0; col < n; col++)
         {
-            std::cin >> map[i][j];
+            std::cin >> paper[row][col];
         }
     }
-    pii ans = dfs(0, 0, n);
-    std::cout << ans.first << '\n' << ans.second << '\n';
+    countPapers(0, 0, n);
+    std::cout << white << '\n' << blue << '\n';
     return 0;
 }

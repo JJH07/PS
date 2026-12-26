@@ -1,70 +1,66 @@
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 #include <vector>
-#define INF (int)1e9
-#define MAX 51
-int map[MAX][MAX];
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::fill(map[0], map[0] + MAX * MAX, INF);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n;
     std::cin >> n;
-    while(1)
+    const int INF = n + 1;
+    std::vector<std::vector<int>> dist(n + 1, std::vector<int>(n + 1, INF));
+    int a, b;
+    while(std::cin >> a >> b && !(a == -1 && b == -1))
     {
-        int a, b;
-        std::cin >> a >> b;
-        if(a == -1 && b == -1)
-        {
-            break;
-        }
-        map[a][b] = 1;
-        map[b][a] = 1;
+        dist[a][b] = dist[b][a] = 1;
+    }
+    for(int i = 1; i <= n; i++)
+    {
+        dist[i][i] = 0;
     }
     for(int k = 1; k <= n; k++)
     {
         for(int i = 1; i <= n; i++)
         {
-            for(int j = 1; j <= n; j++)
-            {
-                if(i == j || map[i][k] == INF || map[k][j] == INF)
-                {
-                    continue;
-                }
-                map[i][j] = std::min(map[i][j], map[i][k] + map[k][j]);
-            }
-        }
-    }
-    int point = INF;
-    std::vector<int> ans;
-    for(int i = 1; i <= n; i++)
-    {
-        int now = 0;
-        for(int j = 1; j <= n; j++)
-        {
-            if(map[i][j] == INF)
+            if(dist[i][k] == INF)
             {
                 continue;
             }
-            now = std::max(now, map[i][j]);
-        }
-        if(point > now)
-        {
-            ans.clear();
-            point = now;
-        }
-        if(point == now)
-        {
-            ans.push_back(i);
+            for(int j = 1; j <= n; j++)
+            {
+                dist[i][j] = std::min(dist[i][j], dist[i][k] + dist[k][j]);
+            }
         }
     }
-    std::sort(ans.begin(), ans.end());
-    std::cout << point << ' ' << ans.size() << '\n';
-    for(auto x : ans)
+
+    int minScore = INF;
+    std::vector<int> candidates;
+    for(int i = 1; i <= n; i++)
     {
-        std::cout << x << ' ';
+        int score = 0;
+        for(int j = 1; j <= n; j++)
+        {
+            if(dist[i][j] != INF)
+            {
+                score = std::max(score, dist[i][j]);
+            }
+        }
+        if(score < minScore)
+        {
+            minScore = score;
+            candidates.clear();
+        }
+        if(score == minScore)
+        {
+            candidates.push_back(i);
+        }
+    }
+    std::cout << minScore << ' ' << candidates.size() << '\n';
+    for(int id : candidates)
+    {
+        std::cout << id << ' ';
     }
     return 0;
 }

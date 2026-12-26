@@ -1,76 +1,60 @@
-//
-//  main.cpp
-//  2655
-//
-//  Created by 진준호 on 2020/06/01.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
+#include <algorithm>
 #include <iostream>
 #include <vector>
-#include <stack>
-#include <cstring>
-#include <algorithm>
-struct brick{
-    int downsize;
-    int height;
-    int weight;
-    int idx;
-};
-bool comp(const brick &x, const brick &y)
+
+struct Brick
 {
-    return x.weight < y.weight;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    int area, height, weight, id;
+};
+
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int n;
     std::cin >> n;
-    std::vector<brick> bricks(n + 1, {0, 0, 0, 0});
-    std::vector<int> dp(n + 1, 0), before(n + 1, 0);
-    for(int i = 1; i <= n; i++)
+    std::vector<Brick> bricks(n);
+    for(int i = 0; i < n; i++)
     {
-        std::cin >> bricks[i].downsize >> bricks[i].height >> bricks[i].weight;
-        bricks[i].idx = i;
+        auto &brick = bricks[i];
+        std::cin >> brick.area >> brick.height >> brick.weight;
+        brick.id = i + 1;
     }
-    std::sort(bricks.begin(), bricks.end(), comp);
-    
-    int max_h = 0, max_idx = 0;
-    for(int i = 0; i <= n; i++)
+    std::sort(bricks.begin(), bricks.end(), [](const Brick &a, const Brick &b)
     {
+        return a.weight < b.weight;
+    });
+
+    std::vector<int> dp(n), prev(n, -1);
+    int base = 0;
+    for(int i = 0; i < n; i++)
+    {
+        dp[i] = bricks[i].height;
         for(int j = 0; j < i; j++)
         {
-            if(bricks[i].downsize < bricks[j].downsize)
-            {
-                continue;
-            }
-            if(dp[i] < dp[j] + bricks[i].height)
+            if(bricks[j].area < bricks[i].area && dp[j] + bricks[i].height > dp[i])
             {
                 dp[i] = dp[j] + bricks[i].height;
-                before[i] = j;
+                prev[i] = j;
             }
         }
-        if(max_h < dp[i])
+        if(dp[i] > dp[base])
         {
-            max_h = dp[i];
-            max_idx = i;
+            base = i;
         }
     }
-    std::stack<int> track;
-    while(max_idx > 0)
+    std::vector<int> tower;
+    for(int i = base; i != -1; i = prev[i])
     {
-        track.push(bricks[max_idx].idx);
-        max_idx = before[max_idx];
+        tower.push_back(bricks[i].id);
     }
-    
-    std::cout << track.size() << '\n';
-    while(!track.empty())
+    std::cout << tower.size() << '\n';
+    for(auto it = tower.rbegin(); it != tower.rend(); ++it)
     {
-        std::cout << track.top() << '\n';
-        track.pop();
+        std::cout << *it << '\n';
     }
     return 0;
 }

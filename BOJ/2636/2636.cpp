@@ -1,76 +1,67 @@
 #include <iostream>
 #include <queue>
-#include <cstring>
-typedef std::pair<int, int> PII;
-struct node{
-    int x, y;
-};
-int n, m, map[102][102];
-bool visited[102][102];
-int dx[4] = {1, 0, -1, 0}, dy[4] = {0, 1, 0, -1};
-bool Air(std::queue<node> &air, std::queue<node> &cheese)
+#include <utility>
+
+using Cell = std::pair<int, int>;
+constexpr int MAX = 101;
+constexpr int dr[] = {1, 0, -1, 0};
+constexpr int dc[] = {0, 1, 0, -1};
+int rows, cols, grid[MAX][MAX];
+bool visited[MAX][MAX];
+
+void spreadAir(std::queue<Cell> &air, std::queue<Cell> &melting)
 {
     while(!air.empty())
     {
-        auto [x, y] = air.front();
+        auto [row, col] = air.front();
         air.pop();
-        for(int i = 0; i < 4; i++)
+        for(int d = 0; d < 4; d++)
         {
-            int nx = dx[i] + x;
-            int ny = dy[i] + y;
-            if(nx < 0 || ny < 0 || nx > n || ny > m || visited[nx][ny])
+            int r = row + dr[d], c = col + dc[d];
+            if(r < 0 || r > rows || c < 0 || c > cols || visited[r][c])
             {
                 continue;
             }
-            if(map[nx][ny])
+            visited[r][c] = true;
+            if(grid[r][c] == 0)
             {
-                cheese.push({nx, ny});
+                air.emplace(r, c);
             }
             else
             {
-                air.push({nx, ny});
+                melting.emplace(r, c);
             }
-            visited[nx][ny] = 1;
         }
     }
-    return cheese.empty();
-}
-void simulate()
-{
-    std::queue<node> air, cheese;
-    int ans = 0, step = 1;
-    air.push({0, 0});
-    visited[0][0] = 1;
-    while(!air.empty())
-    {
-        if(Air(air, cheese))
-        {
-            break;
-        }
-        ans = cheese.size();
-        while(!cheese.empty())
-        {
-            auto front = cheese.front();
-            air.push(front);
-            cheese.pop();
-        }
-        step++;
-    }
-    std::cout << step - 1 << '\n' << ans << '\n';
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    std::cin >> n >> m;
-    for(int i = 1; i <= n; i++)
+    std::cin >> rows >> cols;
+    for(int row = 1; row <= rows; row++)
     {
-        for(int j = 1; j <= m; j++)
+        for(int col = 1; col <= cols; col++)
         {
-            std::cin >> map[i][j];
+            std::cin >> grid[row][col];
         }
     }
-    simulate();
+    std::queue<Cell> air, melting;
+    air.emplace(0, 0);
+    visited[0][0] = true;
+    int hours = 0, lastCount = 0;
+    while(true)
+    {
+        spreadAir(air, melting);
+        if(melting.empty())
+        {
+            break;
+        }
+        lastCount = static_cast<int>(melting.size());
+        air.swap(melting);
+        hours++;
+    }
+    std::cout << hours << '\n' << lastCount << '\n';
     return 0;
 }

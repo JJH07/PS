@@ -1,49 +1,54 @@
 #include <iostream>
-#include <string>
 #include <queue>
-#include <algorithm>
-#define MAX 50
-struct node{
-    int x, y, c;
+#include <string>
+#include <vector>
+
+struct State
+{
+    int row, col, cost;
 };
-int n;
-std::string map[MAX];
-int visited[MAX][MAX];
-int dx[4] = {0, 1, 0, -1}, dy[4] = {1, 0, -1, 0};
+constexpr int dr[] = {0, 1, 0, -1};
+constexpr int dc[] = {1, 0, -1, 0};
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::fill(visited[0], visited[0] + MAX * MAX, MAX * MAX);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    std::vector<std::string> maze(n);
+    for(auto &row : maze)
     {
-        std::cin >> map[i];
+        std::cin >> row;
     }
-    std::queue<node> q;
+    std::vector<std::vector<int>> dist(n, std::vector<int>(n, n * n));
+    std::queue<State> q;
     q.push({0, 0, 0});
-    visited[0][0] = 0;
+    dist[0][0] = 0;
     while(!q.empty())
     {
-        auto [x, y, c] = q.front();
+        auto [row, col, cost] = q.front();
         q.pop();
-        for(int i = 0; i < 4; i++)
+        if(cost > dist[row][col])
         {
-            int nx = dx[i] + x;
-            int ny = dy[i] + y;
-            if(nx < 0 || ny < 0 || nx >= n || ny >= n)
+            continue;
+        }
+        for(int d = 0; d < 4; d++)
+        {
+            int r = row + dr[d], c = col + dc[d];
+            if(r < 0 || r >= n || c < 0 || c >= n)
             {
                 continue;
             }
-            int nc = (map[nx][ny] == '0' ? 1 : 0) + c;
-            if(visited[nx][ny] > nc)
+            int nextCost = cost + (maze[r][c] == '0');
+            if(nextCost < dist[r][c])
             {
-                q.push({nx, ny, nc});
-                visited[nx][ny] = nc;
+                dist[r][c] = nextCost;
+                q.push({r, c, nextCost});
             }
         }
     }
-    std::cout << visited[n - 1][n - 1] << '\n';
+    std::cout << dist[n - 1][n - 1] << '\n';
     return 0;
 }
