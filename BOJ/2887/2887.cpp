@@ -1,86 +1,93 @@
-#include <iostream>
-#include <cmath>
-#include <cstring>
-#include <queue>
-#include <vector>
 #include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
 
-typedef long long ll;
-struct pqn{
-    int x, y;
-    ll dist;
-    bool operator<(const pqn &rhs)const{
-        return dist > rhs.dist;
-    }
+struct Edge
+{
+    int from, to;
+    long long cost;
 };
-int parent[100001];
-std::vector<std::pair<ll, int>> x, y, z;
-int Find(int idx)
+
+std::vector<int> parent;
+
+int findRoot(int node)
 {
-    if(parent[idx] < 0)
+    if(parent[node] < 0)
     {
-        return idx;
+        return node;
     }
-    return parent[idx] = Find(parent[idx]);
+    return parent[node] = findRoot(parent[node]);
 }
-void Union(int x, int y)
+bool unite(int a, int b)
 {
-    x = Find(x);
-    y = Find(y);
-    if(x == y)
+    a = findRoot(a);
+    b = findRoot(b);
+    if(a == b)
     {
-        return ;
+        return false;
     }
-    if(parent[x] > parent[y])
+    if(parent[a] > parent[b])
     {
-        parent[y] += parent[x];
-        parent[x] = y;
+        std::swap(a, b);
     }
-    else
-    {
-        parent[x] += parent[y];
-        parent[y] = x;
-    }
+    parent[a] += parent[b];
+    parent[b] = a;
+    return true;
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    std::memset(parent, -1, sizeof(parent));
-    std::priority_queue<pqn> pq;
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int n;
     std::cin >> n;
-    
-    for(int i = 1; i <= n; i++)
+    std::vector<std::pair<long long, int>> axes[3];
+    for(auto &axis : axes)
     {
-        ll a, b, c;
-        std::cin >> a >> b >> c;
-        x.push_back({a, i});
-        y.push_back({b, i});
-        z.push_back({c, i});
+        axis.reserve(n);
     }
-    std::sort(x.begin(), x.end());
-    std::sort(y.begin(), y.end());
-    std::sort(z.begin(), z.end());
-    for(int i = 0; i < n - 1; i++)
+    for(int id = 0; id < n; id++)
     {
-        pq.push({x[i].second, x[i + 1].second, abs(x[i].first - x[i + 1].first)});
-        pq.push({y[i].second, y[i + 1].second, abs(y[i].first - y[i + 1].first)});
-        pq.push({z[i].second, z[i + 1].second, abs(z[i].first - z[i + 1].first)});
+        for(auto &axis : axes)
+        {
+            long long coord;
+            std::cin >> coord;
+            axis.emplace_back(coord, id);
+        }
     }
 
-    ll ans = 0;
-    while(!pq.empty())
+    std::vector<Edge> edges;
+    edges.reserve(3 * (n - 1));
+    for(auto &axis : axes)
     {
-        auto [x, y, dist] = pq.top();
-        pq.pop();
-        if(Find(x) == Find(y))
+        std::sort(axis.begin(), axis.end());
+        for(int i = 1; i < n; i++)
         {
-            continue;
+            auto [prev, from] = axis[i - 1];
+            auto [curr, to] = axis[i];
+            edges.push_back({from, to, curr - prev});
         }
-        Union(x, y);
-        ans += dist;
     }
-    std::cout << ans << '\n';
+    std::sort(edges.begin(), edges.end(), [](const Edge &a, const Edge &b)
+    {
+        return a.cost < b.cost;
+    });
+
+    parent.assign(n, -1);
+    long long total = 0;
+    int used = 0;
+    for(const auto &edge : edges)
+    {
+        if(unite(edge.from, edge.to))
+        {
+            total += edge.cost;
+            if(++used == n - 1)
+            {
+                break;
+            }
+        }
+    }
+    std::cout << total << '\n';
     return 0;
 }

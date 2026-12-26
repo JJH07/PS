@@ -1,32 +1,31 @@
 #include <iostream>
 #include <stack>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int N, P, ans = 0;
-    std::stack<int> line[7];
-    std::cin >> N >> P;
-    while(N--)
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, frets;
+    std::cin >> n >> frets;
+    std::stack<int> strings[7];
+    int moves = 0;
+    while(n--)
     {
-        int idx, p;
-        std::cin >> idx >> p;
-        while(!line[idx].empty())
+        int line, fret;
+        std::cin >> line >> fret;
+        auto &pressed = strings[line];
+        while(!pressed.empty() && pressed.top() > fret)
         {
-            if(line[idx].top() <= p)
-            {
-                break;
-            }
-            line[idx].pop();
-            ans++;
+            pressed.pop();
+            moves++;
         }
-        if(line[idx].empty() || line[idx].top() != p)
+        if(pressed.empty() || pressed.top() != fret)
         {
-            line[idx].push(p);
-            ans++;
+            pressed.push(fret);
+            moves++;
         }
     }
-    std::cout << ans << '\n';
+    std::cout << moves << '\n';
     return 0;
 }

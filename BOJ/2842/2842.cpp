@@ -1,53 +1,45 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <set>
-#include <cstring>
 #include <algorithm>
+#include <iostream>
 #include <queue>
-#define MAX 50
-#define INF 1000000
-typedef std::pair<int, int> pii;
-pii PostOffice;
-int n, height[MAX][MAX], House;
-std::string map[MAX];
-std::vector<int> hList;
-int dx[8] = {-1, 0, 1, -1, 1, -1, 0, 1}, dy[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
-bool bfs(int L, int R)
+#include <string>
+#include <utility>
+#include <vector>
+
+using Cell = std::pair<int, int>;
+constexpr int MAX = 50;
+constexpr int dr[] = {-1, -1, -1, 0, 0, 1, 1, 1};
+constexpr int dc[] = {-1, 0, 1, -1, 1, -1, 0, 1};
+
+int n, houses, height[MAX][MAX];
+std::string grid[MAX];
+Cell office;
+
+bool canDeliver(int low, int high)
 {
+    bool visited[MAX][MAX] = {};
+    std::queue<Cell> q;
+    q.push(office);
+    visited[office.first][office.second] = true;
     int delivered = 0;
-    std::queue<pii> q;
-    bool visited[MAX][MAX];
-    std::memset(visited, 0, sizeof(visited));
-    if(L <= height[PostOffice.first][PostOffice.second] && height[PostOffice.first][PostOffice.second] <= R)
-    {
-        q.push(PostOffice);
-        visited[PostOffice.first][PostOffice.second] = true;
-    }
     while(!q.empty())
     {
-        auto [x, y] = q.front();
+        auto [row, col] = q.front();
         q.pop();
-        if(map[x][y] == 'K')
-        {
-            ++delivered;
-        }
-        if(delivered == House)
+        if(grid[row][col] == 'K' && ++delivered == houses)
         {
             return true;
         }
-        for(int i = 0; i < 8; i++)
+        for(int d = 0; d < 8; d++)
         {
-            int nx = dx[i] + x;
-            int ny = dy[i] + y;
-            if(nx < 0 || ny < 0 || nx >= n || ny >= n || visited[nx][ny])
+            int r = row + dr[d], c = col + dc[d];
+            if(r < 0 || r >= n || c < 0 || c >= n || visited[r][c])
             {
                 continue;
             }
-            if(L <= height[nx][ny] && height[nx][ny] <= R)
+            if(low <= height[r][c] && height[r][c] <= high)
             {
-                q.push({nx, ny});
-                visited[nx][ny] = true;
+                visited[r][c] = true;
+                q.emplace(r, c);
             }
         }
     }
@@ -55,52 +47,61 @@ bool bfs(int L, int R)
 }
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     std::cin >> n;
-    for(int i = 0; i < n; i++)
+    for(int row = 0; row < n; row++)
     {
-        std::cin >> map[i];
-        for(int j = 0; j < n; j++)
+        std::cin >> grid[row];
+    }
+
+    std::vector<int> heights;
+    heights.reserve(n * n);
+    int minRequired = 1'000'000, maxRequired = 0;
+    for(int row = 0; row < n; row++)
+    {
+        for(int col = 0; col < n; col++)
         {
-            if(map[i][j] == 'P')
+            int h;
+            std::cin >> h;
+            height[row][col] = h;
+            heights.push_back(h);
+            if(grid[row][col] == '.')
             {
-                PostOffice = {i, j};
+                continue;
             }
-            else if(map[i][j] == 'K')
+            minRequired = std::min(minRequired, h);
+            maxRequired = std::max(maxRequired, h);
+            if(grid[row][col] == 'P')
             {
-                ++House;
+                office = {row, col};
+            }
+            else
+            {
+                houses++;
             }
         }
     }
-    for(int i = 0; i < n; i++)
+    std::sort(heights.begin(), heights.end());
+    heights.erase(std::unique(heights.begin(), heights.end()), heights.end());
+
+    auto low = heights.begin();
+    auto high = std::lower_bound(heights.begin(), heights.end(), maxRequired);
+    auto stop = std::upper_bound(heights.begin(), heights.end(), minRequired);
+    int best = heights.back() - heights.front();
+    while(low != stop && high != heights.end())
     {
-        for(int j = 0; j < n; j++)
+        if(canDeliver(*low, *high))
         {
-            std::cin >> height[i][j];
-            hList.push_back(height[i][j]);
-        }
-    }
-    std::sort(hList.begin(), hList.end());
-    hList.erase(std::unique(hList.begin(), hList.end()), hList.end());
-    int l = 0, r = 0, ans = INF;
-    while(l <= r)
-    {
-        if(r == hList.size())
-        {
-            break;
-        }
-        if(bfs(hList[l], hList[r]))
-        {
-            ans = std::min(ans, hList[r] - hList[l]);
-            ++l;
+            best = std::min(best, *high - *low);
+            ++low;
         }
         else
         {
-            ++r;
+            ++high;
         }
     }
-    std::cout << ans << '\n';
+    std::cout << best << '\n';
     return 0;
 }

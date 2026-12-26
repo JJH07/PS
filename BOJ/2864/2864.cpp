@@ -1,55 +1,27 @@
-//
-//  main.cpp
-//  2864
-//
-//  Created by 진준호 on 2019/12/30.
-//  Copyright © 2019 진준호. All rights reserved.
-//
+// Copyright © 2019 진준호. All rights reserved.
 
 #include <iostream>
-#include <climits>
-int f1(int x)
+
+int replaceDigit(int number, int from, int to)
 {
-    int val, ret = 0, i = 1;
-    while(x > 0)
+    int result = 0;
+    for(int place = 1; number > 0; place *= 10)
     {
-        val = x % 10;
-        if(val == 5)
-        {
-            val = 6;
-        }
-        ret += (val * i);
-        x /= 10;
-        i *= 10;
+        int digit = number % 10;
+        result += (digit == from ? to : digit) * place;
+        number /= 10;
     }
-    return ret;
+    return result;
 }
-int f2(int x)
+int main()
 {
-    int val, ret = 0, i = 1;
-    while(x > 0)
-    {
-        val = x % 10;
-        if(val == 6)
-        {
-            val = 5;
-        }
-        ret += (val * i);
-        x /= 10;
-        i *= 10;
-    }
-    return ret;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     int a, b;
-    
     std::cin >> a >> b;
-    
-    std::cout << f2(a) + f2(b) << ' ' << f1(a) + f1(b) << '\n';
+    int minSum = replaceDigit(a, 6, 5) + replaceDigit(b, 6, 5);
+    int maxSum = replaceDigit(a, 5, 6) + replaceDigit(b, 5, 6);
+    std::cout << minSum << ' ' << maxSum << '\n';
     return 0;
 }

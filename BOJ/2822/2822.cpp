@@ -1,48 +1,36 @@
-//
-//  main.cpp
-//  2822
-//
-//  Created by 진준호 on 2020/01/28.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
-#include <iostream>
-#include <vector>
 #include <algorithm>
+#include <array>
+#include <iostream>
+#include <utility>
 
-bool compare(const std::pair<int, int> &x, const std::pair<int, int> &y)
+int main()
 {
-    return x.first > y.first;
-}
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    std::vector<std::pair<int, int>> points;
-    std::vector<int> lists;
-    int ans = 0;
-    
-    for(int i = 1; i <= 8; i++)
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    std::array<std::pair<int, int>, 8> scores;
+    int id = 1;
+    for(auto &[score, index] : scores)
     {
-        int score;
         std::cin >> score;
-        points.push_back(std::make_pair(score, i));
+        index = id++;
     }
-    sort(points.begin(), points.end(), compare);
-    for(int i = 0; i < 5; i++)
+    std::sort(scores.rbegin(), scores.rend());
+
+    std::array<int, 5> selected;
+    int total = 0;
+    for(std::size_t i = 0; i < selected.size(); i++)
     {
-        ans += points[i].first;
-        lists.push_back(points[i].second);
+        total += scores[i].first;
+        selected[i] = scores[i].second;
     }
-    sort(lists.begin(), lists.end());
-    
-    std::cout << ans << '\n';
-    for(std::vector<int>::iterator it = lists.begin(); it != lists.end(); it++)
+    std::sort(selected.begin(), selected.end());
+    std::cout << total << '\n';
+    for(int index : selected)
     {
-        std::cout << *it << ' ';
+        std::cout << index << ' ';
     }
-    
     return 0;
 }

@@ -1,25 +1,24 @@
-//
-//  main.cpp
-//  2851
-//
-//  Created by 진준호 on 2020/01/28.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
+#include <cstdlib>
 #include <iostream>
-#include <cmath>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    int mushroom, ans = 1000, tot = 0;
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int sum = 0, best = 0;
     for(int i = 0; i < 10; i++)
     {
-        std::cin >> mushroom;
-        tot += mushroom;
-        ans = abs(ans - 100) > abs(tot - 100) ? tot : ans;
+        int score;
+        std::cin >> score;
+        sum += score;
+        if(std::abs(sum - 100) <= std::abs(best - 100))
+        {
+            best = sum;
+        }
     }
-    std::cout << ans << '\n';
-    
+    std::cout << best << '\n';
     return 0;
 }
