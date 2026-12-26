@@ -1,45 +1,47 @@
-//
-//  main.cpp
-//  2798
-//
-//  Created by 진준호 on 2020/01/21.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
+#include <algorithm>
 #include <iostream>
+#include <vector>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
-    int n, m, sum, ans = -1, list[101];
-    
-    std::cin >> n >> m;
-    for(int i = 0; i < n; i++)
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, limit;
+    std::cin >> n >> limit;
+    std::vector<int> cards(n);
+    for(int &card : cards)
     {
-        std::cin >> list[i];
+        std::cin >> card;
     }
+
+    int best = -1;
     for(int i = 0; i < n - 2; i++)
     {
         for(int j = i + 1; j < n - 1; j++)
         {
+            int pairSum = cards[i] + cards[j];
+            if(pairSum >= limit)
+            {
+                continue;
+            }
             for(int k = j + 1; k < n; k++)
             {
-                sum = list[i] + list[j] + list[k];
-                if(sum == m)
+                int sum = pairSum + cards[k];
+                if(sum == limit)
                 {
                     std::cout << sum << '\n';
                     return 0;
                 }
-                if(sum < m)
+                if(sum < limit)
                 {
-                    ans = std::max(ans, sum);
+                    best = std::max(best, sum);
                 }
             }
         }
     }
-    std::cout << ans << '\n';
+    std::cout << best << '\n';
     return 0;
 }

@@ -1,43 +1,27 @@
 #include <iostream>
 #include <string>
-#include <algorithm>
-#include <stack>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int n, k;
-    std::string str;
-    std::stack<char> stk;
-    std::cin >> n >> k >> str;
-    for(char c : str)
+    std::string number;
+    std::cin >> n >> k >> number;
+
+    std::string result;
+    result.reserve(n);
+    for(char digit : number)
     {
-        while(!stk.empty())
+        while(k > 0 && !result.empty() && result.back() < digit)
         {
-            if(k == 0 || stk.top() >= c)
-            {
-                break;
-            }
-            stk.pop();
+            result.pop_back();
             k--;
         }
-        stk.push(c);
+        result.push_back(digit);
     }
-    std::string ans;
-    while(!stk.empty())
-    {
-        if(k > 0)
-        {
-            k--;
-        }
-        else
-        {
-            ans += stk.top();
-        }
-        stk.pop();
-    }
-    std::reverse(ans.begin(), ans.end());
-    std::cout << ans << '\n';
+    result.resize(result.size() - k);
+    std::cout << result << '\n';
     return 0;
 }

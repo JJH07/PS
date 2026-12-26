@@ -1,56 +1,47 @@
+#include <functional>
 #include <iostream>
 #include <queue>
-#include <climits>
 #include <vector>
-#include <algorithm>
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int t;
     std::cin >> t;
     while(t--)
     {
         int m;
-        std::priority_queue<int> l;
-        std::priority_queue<int, std::vector<int>, std::greater<int>> r;
-        std::vector<int> ans;
         std::cin >> m;
-        l.push(INT_MIN);
-        r.push(INT_MAX);
+        std::cout << (m + 1) / 2 << '\n';
+        std::priority_queue<int> lower;
+        std::priority_queue<int, std::vector<int>, std::greater<int>> upper;
         for(int i = 1; i <= m; i++)
         {
-            int number;
-            std::cin >> number;
-            l.push(number);
-            while(l.size() > r.size())
+            int value;
+            std::cin >> value;
+            if(lower.size() == upper.size())
             {
-                int L = l.top();
-                int R = r.top();
-                if(L > R)
-                {
-                    l.push(R);
-                    r.push(L);
-                    l.pop();
-                    r.pop();
-                }
-                else
-                {
-                    r.push(L);
-                    l.pop();
-                }
+                lower.push(value);
             }
-            if(i % 2)
+            else
             {
-                ans.push_back(r.top());
+                upper.push(value);
             }
-        }
-        int sz = (int)ans.size();
-        std::cout << sz << '\n';
-        for(int i = 1; i <= sz; i++)
-        {
-            std::cout << ans[i - 1] << (i % 10 ? ' ' : '\n');
+            if(!upper.empty() && lower.top() > upper.top())
+            {
+                int low = lower.top(), high = upper.top();
+                lower.pop();
+                upper.pop();
+                lower.push(high);
+                upper.push(low);
+            }
+            if(i % 2 == 1)
+            {
+                int count = (i + 1) / 2;
+                std::cout << lower.top() << (count % 10 == 0 || i == m ? '\n' : ' ');
+            }
         }
     }
     return 0;

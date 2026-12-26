@@ -1,22 +1,23 @@
 #include <iostream>
 
-typedef long long ll;
+constexpr int MOD = 1'000'000;
+constexpr int PERIOD = 1'500'000;
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
-    int MOD = 1000000;
-    int P = MOD / 10 * 15;
-    int fibo[P];
-    ll n;
-    fibo[0] = 0;
-    fibo[1] = 1;
-    for(int i = 2; i < P; i++)
-    {
-        fibo[i] = (fibo[i - 1] + fibo[i - 2]) % MOD;
-    }
+    long long n;
     std::cin >> n;
-    std::cout << fibo[n % P] << '\n';
+    int target = static_cast<int>(n % PERIOD);
+    int prev = 0, curr = 1;
+    for(int i = 0; i < target; i++)
+    {
+        int next = (prev + curr) % MOD;
+        prev = curr;
+        curr = next;
+    }
+    std::cout << prev << '\n';
     return 0;
 }

@@ -1,32 +1,30 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
     int t;
     std::cin >> t;
     while(t--)
     {
         int n, m;
-        std::vector<int> list;
         std::cin >> n;
-        for(int i = 0; i < n; i++)
+        std::vector<int> numbers(n);
+        for(int &value : numbers)
         {
-            int number;
-            std::cin >> number;
-            list.push_back(number);
+            std::cin >> value;
         }
-        std::sort(list.begin(), list.end());
+        std::sort(numbers.begin(), numbers.end());
         std::cin >> m;
-        for(int i = 0; i < m; i++)
+        while(m--)
         {
-            int number;
-            std::cin >> number;
-            std::cout << std::binary_search(list.begin(), list.end(), number) << '\n';
+            int target;
+            std::cin >> target;
+            std::cout << std::binary_search(numbers.begin(), numbers.end(), target) << '\n';
         }
     }
     return 0;

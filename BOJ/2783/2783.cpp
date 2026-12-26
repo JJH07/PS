@@ -1,28 +1,28 @@
-//
-//  main.cpp
-//  2783
-//
-//  Created by 진준호 on 2020/01/28.
-//  Copyright © 2020 진준호. All rights reserved.
-//
+// Copyright © 2020 진준호. All rights reserved.
 
+#include <algorithm>
+#include <iomanip>
 #include <iostream>
 
-int main(int argc, const char * argv[]) {
-    // insert code here...
-    
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
-    
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    double price, weight;
     int n;
-    double ppg, x, y;
-    std::cin >> x >> y >> n;
-    ppg = x / y;
+    std::cin >> price >> weight >> n;
+    double minPrice = price / weight;
     while(n--)
     {
-        std::cin >> x >> y;
-        ppg = std::min(ppg, (double)x / y);
+        std::cin >> price >> weight;
+        minPrice = std::min(minPrice, price / weight);
     }
-    std::cout << ppg * 1000 << '\n';
+    double total = minPrice * 1000;
+    if(total >= 10000)
+    {
+        std::cout << std::setprecision(7);
+    }
+    std::cout << total << '\n';
     return 0;
 }

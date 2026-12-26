@@ -1,32 +1,41 @@
-#include <iostream>
-#include <vector>
 #include <algorithm>
-#include <cstring>
-int n, list[101][101], dp[101][101];
+#include <iostream>
+
+constexpr int POINTS = 100;
+
 int main()
 {
-    std::cin.sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
 
+    int n;
     std::cin >> n;
+    int partner[POINTS + 1] = {};
     for(int i = 0; i < n; i++)
     {
-        int x, y;
-        std::cin >> x >> y;
-        list[x][y] = list[y][x] = 1;
-    }
-    for(int y = 1; y <= 100; y++)
-    {
-        for(int x = y - 1; x >= 1; x--)
+        int a, b;
+        std::cin >> a >> b;
+        if(a > b)
         {
-            int ans = 0;
-            for(int k = x; k <= y; k++)
+            std::swap(a, b);
+        }
+        partner[b] = a;
+    }
+
+    int dp[POINTS + 1][POINTS + 1] = {};
+    for(int right = 2; right <= POINTS; right++)
+    {
+        int mid = partner[right];
+        for(int left = 1; left < right; left++)
+        {
+            dp[left][right] = dp[left][right - 1];
+            if(mid >= left)
             {
-                ans = std::max(ans, dp[x][k - 1] + dp[k + 1][y - 1] + list[k][y]);
+                int withChord = dp[left][mid - 1] + 1 + dp[mid + 1][right - 1];
+                dp[left][right] = std::max(dp[left][right], withChord);
             }
-            dp[x][y] = ans;
         }
     }
-    std::cout << dp[1][100] << '\n';
+    std::cout << dp[1][POINTS] << '\n';
     return 0;
 }

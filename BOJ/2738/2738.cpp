@@ -1,36 +1,28 @@
-#include <bits/stdc++.h>
-const int MAX = 101;
-int map[MAX][MAX];
+#include <iostream>
+#include <vector>
+
 int main()
 {
     std::ios::sync_with_stdio(false);
-    std::cin.tie(NULL);
+    std::cin.tie(nullptr);
 
-    int n, m;
-    std::cin >> n >> m;
-    for(int i = 0; i < n; i++)
+    int rows, cols;
+    std::cin >> rows >> cols;
+    std::vector<std::vector<int>> matrix(rows, std::vector<int>(cols));
+    for(auto &row : matrix)
     {
-        for(int j = 0; j < m; j++)
+        for(int &value : row)
         {
-            int t;
-            std::cin >> t;
-            map[i][j] += t;
+            std::cin >> value;
         }
     }
-    for(int i = 0; i < n; i++)
+    for(const auto &row : matrix)
     {
-        for(int j = 0; j < m; j++)
+        for(int value : row)
         {
-            int t;
-            std::cin >> t;
-            map[i][j] += t;
-        }
-    }
-    for(int i = 0; i < n; i++)
-    {
-        for(int j = 0; j < m; j++)
-        {
-            std::cout << map[i][j] << ' ';
+            int other;
+            std::cin >> other;
+            std::cout << value + other << ' ';
         }
         std::cout << '\n';
     }
